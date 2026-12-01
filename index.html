@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1c2530">
+<title>Vendas YEN</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231c2530'/><rect x='14' y='29' width='36' height='6' rx='2' fill='%23f5b700'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fundo: #e9ecef;
+  --chapa: #ffffff;
+  --tinta: #1c2530;
+  --aco: #5d6b78;
+  --linha: #d5dade;
+  --faixa: #f5b700;
+  --freio: #c73e1d;
+  --sobe: #1f7a4d;
+  --painel: #1c2530;
+  --painel-tinta: #eef1f4;
+  --painel-aco: #9aa7b3;
+  --roda: #10161d;
+  --c-ml-normal: #e2b100;
+  --c-ml-full: #1f9d55;
+  --c-ml-flex: #3a7bd5;
+  --c-shopee: #ee4d2d;
+  --c-interno: #1c2530;
+  --c-site: #7c5cd6;
+  --c-outro: #8a94a3;
+  --fonte: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --fonte-num: "Barlow Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #12171d;
+    --chapa: #1b222a;
+    --tinta: #e8ecf0;
+    --aco: #97a3ae;
+    --linha: #2c3540;
+    --painel: #0d1116;
+    --painel-tinta: #eef1f4;
+    --painel-aco: #8f9ba6;
+    --roda: #060a0e;
+    --c-interno: #c9d2da;
+    --freio: #e2603f;
+    --sobe: #47b37c;
+    color-scheme: dark;
+  }
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: var(--fonte);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--faixa); outline-offset: 2px; border-radius: 4px; }
+.num { font-family: var(--fonte-num); font-variant-numeric: tabular-nums; }
+
+/* ---------- topo ---------- */
+.topo {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 18px 24px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+.marca { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+.marca-selo {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--painel);
+  display: grid; place-items: center;
+}
+.marca-selo span { display: block; width: 22px; height: 4px; border-radius: 2px; background: var(--faixa); }
+.marca h1 {
+  margin: 0;
+  font-family: var(--fonte-num);
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1;
+  letter-spacing: .01em;
+}
+.marca p { margin: 2px 0 0; color: var(--aco); font-size: .875rem; }
+
+.periodos { display: flex; flex-wrap: wrap; gap: 6px; }
+.periodos button {
+  border: 1px solid var(--linha);
+  background: var(--chapa);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: .9375rem;
+  cursor: pointer;
+}
+.periodos button[aria-pressed="true"] {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: var(--fundo);
+}
+.datas {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+  justify-content: flex-end;
+}
+.datas.aberto { display: flex; }
+.datas input {
+  border: 1px solid var(--linha);
+  background: var(--chapa);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.datas button {
+  border: 0; background: var(--faixa); color: #1c2530;
+  padding: 7px 16px; border-radius: 8px; font-weight: 600; cursor: pointer;
+}
+.acoes { display: flex; gap: 6px; }
+.acoes button {
+  border: 1px solid var(--linha); background: transparent;
+  padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: .875rem; color: var(--aco);
+}
+
+.operacoes {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--chapa);
+}
+.operacoes button {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-right: 1px solid var(--linha);
+  background: transparent;
+  padding: 9px 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.operacoes button:last-child { border-right: 0; }
+.operacoes button i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.operacoes button[aria-pressed="true"] { background: var(--tinta); color: var(--fundo); }
+.operacoes button[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--fundo); }
+
+/* ---------- painel principal (o "odômetro") ---------- */
+.painel {
+  background: var(--painel);
+  color: var(--painel-tinta);
+}
+.painel-dentro {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px 24px 30px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 28px 48px;
+  align-items: end;
+}
+.rotulo-grande { margin: 0 0 10px; color: var(--painel-aco); font-size: 1rem; }
+.odometro {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  font-family: var(--fonte-num);
+  font-weight: 600;
+  font-size: clamp(2.6rem, 12vw, 5.5rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.odometro .moeda { font-size: .45em; color: var(--painel-aco); margin-right: .2em; align-self: center; font-weight: 500; }
+.odometro .sep { width: .28em; text-align: center; color: var(--painel-aco); }
+.odometro .roda {
+  display: inline-block;
+  height: 1.12em;
+  width: .62em;
+  overflow: hidden;
+  background: var(--roda);
+  border-radius: 6px;
+  box-shadow: inset 0 .18em .2em -.12em rgba(0,0,0,.7), inset 0 -.18em .2em -.12em rgba(0,0,0,.7);
+  position: relative;
+}
+.odometro .roda.centavo { background: transparent; box-shadow: none; color: var(--painel-aco); width: .5em; }
+.odometro .fita {
+  display: flex;
+  flex-direction: column;
+  transition: transform .9s cubic-bezier(.2, .8, .2, 1);
+}
+.odometro .fita span { height: 1.12em; display: grid; place-items: center; }
+.comparacao { margin: 14px 0 0; font-size: 1rem; color: var(--painel-aco); }
+.comparacao strong { font-weight: 600; }
+.comparacao .sobe { color: #57c28a; }
+.comparacao .desce { color: #ff8a6b; }
+
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 24px;
+  margin: 0;
+}
+.indicadores div { border-top: 2px solid #33404d; padding-top: 8px; }
+.indicadores dt { color: var(--painel-aco); font-size: .875rem; }
+.indicadores dd {
+  margin: 2px 0 0;
+  font-family: var(--fonte-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.indicadores .cancelado dd { color: #ff8a6b; }
+
+/* ---------- conteúdo ---------- */
+main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 26px 24px 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 22px;
+}
+section {
+  background: var(--chapa);
+  border-radius: 14px;
+  padding: 20px 22px 22px;
+  min-width: 0;
+}
+section h2 {
+  margin: 0 0 14px;
+  font-family: var(--fonte-num);
+  font-weight: 600;
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+section h2 small { font-family: var(--fonte); font-size: .8125rem; font-weight: 400; color: var(--aco); margin-left: 8px; }
+.vazio { color: var(--aco); margin: 8px 0 0; }
+
+/* canais */
+.canais { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.canal-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; }
+.canal-nome { font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.canal-nome i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.canal-valor { font-family: var(--fonte-num); font-variant-numeric: tabular-nums; font-size: 1.25rem; font-weight: 600; }
+.canal-barra { grid-column: 1 / -1; height: 8px; background: var(--fundo); border-radius: 4px; overflow: hidden; }
+.canal-barra span { display: block; height: 100%; border-radius: 4px; transition: width .6s ease; }
+.canal-info { grid-column: 1 / -1; color: var(--aco); font-size: .8125rem; }
+
+/* gráfico */
+.grafico { width: 100%; height: auto; display: block; overflow: visible; }
+.grafico text { font-family: var(--fonte); font-size: 11px; fill: var(--aco); }
+.grafico .grade { stroke: var(--linha); stroke-width: 1; }
+.grafico .coluna { fill: var(--tinta); }
+.grafico .coluna.futuro { fill: var(--linha); }
+.grafico .anterior { fill: none; stroke: var(--faixa); stroke-width: 3; stroke-dasharray: 10 7; stroke-linecap: round; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; color: var(--aco); font-size: .8125rem; }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.legenda .l-atual { width: 12px; height: 12px; border-radius: 2px; background: var(--tinta); }
+.legenda .l-ant { width: 22px; height: 0; border-top: 3px dashed var(--faixa); }
+
+/* tabelas */
+.tabela-rolagem { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+th { text-align: left; font-weight: 500; color: var(--aco); font-size: .8125rem; padding: 0 8px 8px; border-bottom: 1px solid var(--linha); }
+td { padding: 9px 8px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.n, th.n { text-align: right; white-space: nowrap; font-family: var(--fonte-num); font-variant-numeric: tabular-nums; font-size: 1.0625rem; }
+th.n { font-family: var(--fonte); font-size: .8125rem; }
+td.pos { color: var(--aco); width: 1.5em; font-family: var(--fonte-num); font-size: 1.0625rem; }
+.sku { font-weight: 600; white-space: nowrap; }
+.desc { display: block; color: var(--aco); font-size: .8125rem; }
+.canc-valor { color: var(--freio); }
+.aviso-itens { margin: 10px 0 0; color: var(--aco); font-size: .8125rem; }
+
+.col-larga { grid-column: 1 / -1; }
+
+/* rodapé de status */
+.status {
+  max-width: 1280px; margin: 0 auto; padding: 0 24px 28px;
+  color: var(--aco); font-size: .8125rem;
+}
+.status.erro { color: var(--freio); }
+
+/* tela de chave */
+.chave {
+  max-width: 460px; margin: 12vh auto; padding: 28px; background: var(--chapa); border-radius: 14px;
+}
+.chave h2 { margin: 0 0 8px; font-family: var(--fonte-num); font-size: 1.5rem; }
+.chave p { margin: 0 0 16px; color: var(--aco); }
+.chave form { display: flex; gap: 8px; }
+.chave input { flex: 1; min-width: 0; border: 1px solid var(--linha); border-radius: 8px; padding: 8px 10px; background: var(--fundo); }
+.chave button { border: 0; background: var(--tinta); color: var(--fundo); border-radius: 8px; padding: 8px 16px; font-weight: 600; cursor: pointer; }
+
+[hidden] { display: none !important; }
+
+/* ---------- responsivo ---------- */
+@media (max-width: 900px) {
+  .painel-dentro { grid-template-columns: minmax(0, 1fr); }
+  main { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .topo { padding: 14px 16px 12px; }
+  .operacoes button { flex-basis: 50%; border-bottom: 1px solid var(--linha); }
+  .operacoes button:nth-child(2n) { border-right: 0; }
+  .painel-dentro { padding: 22px 16px 24px; }
+  main { padding: 18px 12px 28px; gap: 14px; }
+  section { padding: 16px; }
+  .status { padding: 0 16px 24px; }
+  .acoes { display: none; }
+  .indicadores dd { font-size: 1.375rem; }
+  .odometro { gap: 2px; }
+}
+
+/* ---------- modo TV ---------- */
+body.tv { font-size: 19px; }
+body.tv .periodos, body.tv .operacoes, body.tv .datas { display: none; }
+body.tv .odometro { font-size: clamp(4rem, 9vw, 8rem); }
+body.tv .indicadores dd { font-size: 2.5rem; }
+body.tv main, body.tv .painel-dentro, body.tv .topo, body.tv .status { max-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .odometro .fita, .canal-barra span { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="marca">
+    <div class="marca-selo" aria-hidden="true"><span></span></div>
+    <div>
+      <h1>Vendas YEN</h1>
+      <p id="sub-periodo">Hoje</p>
+    </div>
+  </div>
+  <nav class="periodos" aria-label="Período">
+    <button type="button" data-periodo="hoje">Hoje</button>
+    <button type="button" data-periodo="ontem">Ontem</button>
+    <button type="button" data-periodo="7d">7 dias</button>
+    <button type="button" data-periodo="mes">Este mês</button>
+    <button type="button" data-periodo="mes_passado">Mês passado</button>
+    <button type="button" data-periodo="datas">Escolher datas</button>
+  </nav>
+  <div class="acoes">
+    <button type="button" id="btn-tv">Modo TV</button>
+  </div>
+  <nav class="operacoes" aria-label="Operação">
+    <button type="button" data-op="">Todas</button>
+    <button type="button" data-op="Mercado Livre"><i style="background:var(--c-ml-normal)"></i>Mercado Livre</button>
+    <button type="button" data-op="Shopee"><i style="background:var(--c-shopee)"></i>Shopee</button>
+    <button type="button" data-op="Interno"><i style="background:var(--c-interno)"></i>Vendas internas</button>
+  </nav>
+  <form class="datas" id="form-datas">
+    <label>De <input type="date" id="data-de" required></label>
+    <label>até <input type="date" id="data-ate" required></label>
+    <button type="submit">Ver período</button>
+  </form>
+</header>
+
+<div id="tela-chave" class="chave" hidden>
+  <h2>Acesso ao painel</h2>
+  <p id="chave-msg">Abra o painel pelo link completo que você recebeu, ou cole aqui a chave de acesso.</p>
+  <form id="form-chave">
+    <input type="password" id="campo-chave" autocomplete="off" aria-label="Chave de acesso" placeholder="Chave de acesso">
+    <button type="submit">Entrar</button>
+  </form>
+</div>
+
+<div id="conteudo">
+  <div class="painel">
+    <div class="painel-dentro">
+      <div>
+        <p class="rotulo-grande" id="rotulo-liquido">Vendas líquidas de hoje</p>
+        <div class="odometro" id="odometro" role="img" aria-live="polite" aria-label="Carregando"></div>
+        <p class="comparacao" id="comparacao">&nbsp;</p>
+      </div>
+      <dl class="indicadores">
+        <div><dt>Vendido</dt><dd class="num" id="i-vendido">–</dd></div>
+        <div class="cancelado"><dt id="t-cancelado">Cancelado</dt><dd class="num" id="i-cancelado">–</dd></div>
+        <div><dt>Pedidos</dt><dd class="num" id="i-pedidos">–</dd></div>
+        <div><dt>Ticket médio</dt><dd class="num" id="i-ticket">–</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <main>
+    <section aria-labelledby="t-canais">
+      <h2 id="t-canais">Por operação</h2>
+      <ul class="canais" id="lista-canais"></ul>
+    </section>
+
+    <section aria-labelledby="t-serie">
+      <h2 id="t-serie">Ao longo do dia</h2>
+      <div id="grafico"></div>
+      <div class="legenda" id="legenda"></div>
+    </section>
+
+    <section aria-labelledby="t-produtos">
+      <h2 id="t-produtos">Produtos mais vendidos</h2>
+      <div class="tabela-rolagem"><table id="tab-produtos"></table></div>
+      <p class="aviso-itens" id="aviso-itens" hidden></p>
+    </section>
+
+    <section aria-labelledby="t-canc">
+      <h2 id="t-canc">Cancelamentos <small id="canc-total"></small></h2>
+      <div class="tabela-rolagem"><table id="tab-canc"></table></div>
+    </section>
+  </main>
+
+  <p class="status" id="status">Carregando…</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var ENDERECO = "https://wvzeydyeakjiaraznkko.supabase.co/functions/v1/dados-painel";
+  var INTERVALO_MS = 60000;
+  var TZ = "America/Sao_Paulo";
+  var CORES = {
+    "ML Normal": "var(--c-ml-normal)", "ML Full": "var(--c-ml-full)", "ML Flex": "var(--c-ml-flex)",
+    "Shopee": "var(--c-shopee)", "Interno": "var(--c-interno)", "Site": "var(--c-site)",
+    "Vendas internas": "var(--c-interno)"
+  };
+
+  var brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+  var brl0 = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+  var int = new Intl.NumberFormat("pt-BR");
+  var pct = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  // ---------- chave de acesso (vem do link: ...#k=CHAVE) ----------
+  function lerHash() {
+    var h = (location.hash || "").replace(/^#/, "");
+    var out = {};
+    h.split("&").forEach(function (p) {
+      if (!p) return;
+      var i = p.indexOf("=");
+      if (i < 0) out[decodeURIComponent(p)] = "1";
+      else out[decodeURIComponent(p.slice(0, i))] = decodeURIComponent(p.slice(i + 1));
+    });
+    return out;
+  }
+  var hash = lerHash();
+  var chave = hash.k || ler("yen_painel_chave") || "";
+  if (hash.k) guardar("yen_painel_chave", hash.k);
+
+  // ---------- datas (sempre no horário de Brasília) ----------
+  function hojeSP() {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  }
+  function somaDias(iso, n) {
+    var d = new Date(iso + "T12:00:00Z");
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
+  function inicioMes(iso) { return iso.slice(0, 8) + "01"; }
+  function br(iso) { return iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4); }
+  function hora(isoLocal) { return isoLocal ? isoLocal.slice(11, 16) : "–"; }
+  function diaHora(isoLocal) {
+    if (!isoLocal) return "–";
+    var d = isoLocal.slice(0, 10);
+    return d === hojeSP() ? "às " + hora(isoLocal) : "em " + br(d) + " às " + hora(isoLocal);
+  }
+
+  var periodo = ler("yen_painel_periodo") || "hoje";
+  var operacao = ler("yen_painel_operacao") || "";
+  if (hash.op !== undefined) operacao = hash.op === "todas" ? "" : hash.op;
+  var NOMES_OP = { "": "", "Mercado Livre": "Mercado Livre", "Shopee": "Shopee", "Interno": "vendas internas" };
+  if (!(operacao in NOMES_OP)) operacao = "";
+  var datasLivres = { de: hojeSP(), ate: hojeSP() };
+  try { var s = JSON.parse(ler("yen_painel_datas") || "null"); if (s && s.de && s.ate) datasLivres = s; } catch (e) {}
+
+  function intervalo() {
+    var hoje = hojeSP();
+    switch (periodo) {
+      case "ontem": var o = somaDias(hoje, -1); return { de: o, ate: o, nome: "Ontem", rotulo: "Vendas líquidas de ontem" };
+      case "7d": return { de: somaDias(hoje, -6), ate: hoje, nome: "Últimos 7 dias", rotulo: "Vendas líquidas dos últimos 7 dias" };
+      case "mes": return { de: inicioMes(hoje), ate: hoje, nome: "Este mês", rotulo: "Vendas líquidas do mês" };
+      case "mes_passado":
+        var fim = somaDias(inicioMes(hoje), -1);
+        return { de: inicioMes(fim), ate: fim, nome: "Mês passado", rotulo: "Vendas líquidas do mês passado" };
+      case "datas":
+        return { de: datasLivres.de, ate: datasLivres.ate,
+                 nome: datasLivres.de === datasLivres.ate ? br(datasLivres.de) : br(datasLivres.de) + " a " + br(datasLivres.ate),
+                 rotulo: "Vendas líquidas do período" };
+      default: return { de: hoje, ate: hoje, nome: "Hoje", rotulo: "Vendas líquidas de hoje" };
+    }
+  }
+
+  // ---------- odômetro ----------
+  var odo = $("odometro");
+  var formatoAtual = "";
+  function montarOdometro(texto) {
+    // texto: "R$ 29.457,00"
+    var partes = texto.replace(/\u00a0/g, " ").split(" ");
+    var numero = partes.slice(1).join("");
+    var html = '<span class="moeda">R$</span>';
+    var depoisVirgula = false;
+    for (var i = 0; i < numero.length; i++) {
+      var c = numero[i];
+      if (/\d/.test(c)) {
+        html += '<span class="roda' + (depoisVirgula ? " centavo" : "") + '"><span class="fita">' +
+          "<span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span>" +
+          "</span></span>";
+      } else {
+        if (c === ",") depoisVirgula = true;
+        html += '<span class="sep">' + esc(c) + "</span>";
+      }
+    }
+    odo.innerHTML = html;
+  }
+  function mostrarOdometro(valor) {
+    var texto = brl.format(valor);
+    var forma = texto.replace(/\d/g, "0");
+    if (forma !== formatoAtual) { montarOdometro(texto); formatoAtual = forma; void odo.offsetHeight; }
+    var digitos = texto.replace(/\D/g, "");
+    var fitas = odo.querySelectorAll(".fita");
+    for (var i = 0; i < fitas.length; i++) {
+      fitas[i].style.transform = "translateY(" + (-Number(digitos[i]) * 1.12) + "em)";
+    }
+    odo.setAttribute("aria-label", texto);
+  }
+
+  // ---------- desenho ----------
+  function variacao(atual, anterior) {
+    if (!anterior) return null;
+    return (atual - anterior) / anterior * 100;
+  }
+
+  function desenharResumo(d) {
+    var r = d.resumo, a = d.anterior;
+    mostrarOdometro(Number(r.liquido));
+    var v = variacao(Number(r.liquido), Number(a.liquido));
+    var comp = $("comparacao");
+    if (v === null) {
+      comp.textContent = "Sem vendas para comparar com " + d.periodo.comparacao + ".";
+    } else {
+      var cls = v >= 0 ? "sobe" : "desce";
+      var seta = v >= 0 ? "▲" : "▼";
+      comp.innerHTML = '<strong class="' + cls + '">' + seta + " " + pct.format(Math.abs(v)) + "%</strong> comparado com " +
+        esc(d.periodo.comparacao) + " (" + esc(brl.format(a.liquido)) + ")";
+    }
+    $("i-vendido").textContent = brl.format(r.vendido);
+    $("t-cancelado").textContent = "Cancelado" + (r.pedidos_cancelados ? ", " + int.format(r.pedidos_cancelados) +
+      (r.pedidos_cancelados == 1 ? " pedido" : " pedidos") : "");
+    $("i-cancelado").textContent = brl.format(r.cancelado);
+    $("i-pedidos").textContent = int.format(r.pedidos - r.pedidos_cancelados);
+    $("i-ticket").textContent = brl.format(r.ticket_medio);
+  }
+
+  function desenharCanais(lista) {
+    var ul = $("lista-canais");
+    var ativos = lista.filter(function (c) { return Number(c.vendido) > 0; });
+    if (!ativos.length) { ul.innerHTML = '<li class="vazio">Nenhuma venda neste período.</li>'; return; }
+    var total = ativos.reduce(function (s, c) { return s + Number(c.liquido); }, 0) || 1;
+    var maior = Math.max.apply(null, ativos.map(function (c) { return Number(c.liquido); })) || 1;
+    ul.innerHTML = ativos.map(function (c) {
+      var cor = CORES[c.canal] || "var(--c-outro)";
+      var info = int.format(c.pedidos) + (c.pedidos == 1 ? " pedido" : " pedidos") + ", " +
+        pct.format(Number(c.liquido) / total * 100) + "% do total" +
+        (Number(c.cancelado) > 0 ? ", " + brl.format(c.cancelado) + " cancelado" : "");
+      return '<li class="canal-linha">' +
+        '<span class="canal-nome"><i style="background:' + cor + '"></i>' + esc(c.canal === "Interno" ? "Vendas internas" : c.canal) + "</span>" +
+        '<span class="canal-valor">' + esc(brl.format(c.liquido)) + "</span>" +
+        '<span class="canal-barra"><span style="width:' + (Number(c.liquido) / maior * 100).toFixed(1) + "%;background:" + cor + '"></span></span>' +
+        '<span class="canal-info">' + esc(info) + "</span></li>";
+    }).join("");
+  }
+
+  function desenharSerie(d) {
+    var serie = d.serie || [];
+    var porHora = d.periodo.dias === 1;
+    var ehHoje = d.periodo.ate >= hojeSP();
+    var horaAgora = Number((d.status.agora || "").slice(11, 13));
+    $("t-serie").textContent = porHora ? "Ao longo do dia" : "Dia a dia";
+
+    var caixa = $("grafico");
+    var W = Math.max(300, Math.round(caixa.clientWidth || 720));
+    var H = W > 600 ? 300 : 220, mE = 54, mD = 8, mT = 10, mB = 26;
+    var larg = W - mE - mD, alt = H - mT - mB;
+    var maxV = 0;
+    serie.forEach(function (p) { maxV = Math.max(maxV, Number(p.valor), Number(p.anterior || 0)); });
+    if (!maxV) {
+      $("grafico").innerHTML = '<p class="vazio">Nenhuma venda neste período.</p>';
+      $("legenda").innerHTML = "";
+      return;
+    }
+    var passo = Math.pow(10, Math.floor(Math.log10(maxV)));
+    var topo = Math.ceil(maxV / passo) * passo;
+    if (topo / passo < 3) { passo = passo / 2; }
+    var n = serie.length, bw = larg / n;
+    var y = function (v) { return mT + alt - (v / topo) * alt; };
+
+    var svg = '<svg class="grafico" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Vendas líquidas ' + (porHora ? "por hora" : "por dia") + '">';
+    for (var g = 0; g <= topo + 0.0001; g += passo) {
+      var gy = y(g).toFixed(1);
+      svg += '<line class="grade" x1="' + mE + '" x2="' + (W - mD) + '" y1="' + gy + '" y2="' + gy + '"/>';
+      svg += '<text x="' + (mE - 8) + '" y="' + (Number(gy) + 4) + '" text-anchor="end">' + esc(curto(g)) + "</text>";
+    }
+    var cada = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(larg / 38))));
+    serie.forEach(function (p, i) {
+      var x = mE + i * bw + bw * 0.18, w = bw * 0.64;
+      var v = Number(p.valor), yy = y(v);
+      var futuro = porHora && ehHoje && i > horaAgora;
+      svg += '<rect class="coluna' + (futuro ? " futuro" : "") + '" x="' + x.toFixed(1) + '" y="' + yy.toFixed(1) +
+        '" width="' + w.toFixed(1) + '" height="' + Math.max(0, mT + alt - yy).toFixed(1) + '" rx="2"><title>' +
+        esc(p.rotulo + ": " + brl.format(v)) + "</title></rect>";
+      if (i % cada === 0) {
+        svg += '<text x="' + (mE + i * bw + bw / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(p.rotulo) + "</text>";
+      }
+    });
+    if (porHora) {
+      var ultimo = ehHoje ? horaAgora : n - 1; // hoje: a linha de comparação para na hora atual
+      var pts = serie.slice(0, ultimo + 1).map(function (p, i) {
+        return (mE + i * bw + bw / 2).toFixed(1) + "," + y(Number(p.anterior || 0)).toFixed(1);
+      });
+      svg += '<polyline class="anterior" points="' + pts.join(" ") + '"/>';
+    }
+    svg += "</svg>";
+    caixa.innerHTML = svg;
+    $("legenda").innerHTML = porHora
+      ? '<span><i class="l-atual"></i>' + (ehHoje ? "Hoje" : "Dia escolhido") + '</span><span><i class="l-ant"></i>' + esc(cap(d.periodo.comparacao)) + "</span>"
+      : "";
+  }
+  function curto(v) {
+    if (v >= 1e6) return "R$ " + pct.format(v / 1e6) + " mi";
+    if (v >= 1e3) return "R$ " + pct.format(v / 1e3) + " mil";
+    return brl0.format(v);
+  }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  function desenharProdutos(d) {
+    var t = $("tab-produtos"), lista = d.produtos || [];
+    if (!lista.length) {
+      t.innerHTML = '<tr><td class="vazio">Nenhum produto vendido neste período.</td></tr>';
+    } else {
+      t.innerHTML = '<thead><tr><th></th><th>Produto</th><th class="n">Qtd.</th><th class="n">Valor</th></tr></thead><tbody>' +
+        lista.map(function (p, i) {
+          return '<tr><td class="pos">' + (i + 1) + '</td><td><span class="sku">' + esc(p.sku || "sem código") + '</span><span class="desc">' +
+            esc(p.descricao || "") + '</span></td><td class="n">' + int.format(Number(p.quantidade)) + '</td><td class="n">' +
+            esc(brl.format(p.valor)) + "</td></tr>";
+        }).join("") + "</tbody>";
+    }
+    var pend = Number(d.status.itens_pendentes || 0);
+    var aviso = $("aviso-itens");
+    if (pend > 0) {
+      aviso.hidden = false;
+      aviso.textContent = int.format(pend) + (pend === 1 ? " pedido deste período ainda está" : " pedidos deste período ainda estão") +
+        " com os produtos sendo carregados. Os totais acima já estão completos.";
+    } else { aviso.hidden = true; }
+  }
+
+  function desenharCancelamentos(d) {
+    var t = $("tab-canc"), lista = d.cancelamentos || [];
+    $("canc-total").textContent = lista.length ? brl.format(d.resumo.cancelado) + " no período" : "";
+    if (!lista.length) {
+      t.innerHTML = '<tr><td class="vazio">Nenhum pedido cancelado neste período.</td></tr>';
+      return;
+    }
+    t.innerHTML = '<thead><tr><th>Pedido</th><th>Canal</th><th>Quando</th><th class="n">Valor</th></tr></thead><tbody>' +
+      lista.map(function (c) {
+        return '<tr><td><span class="sku">' + esc(c.pedido) + '</span><span class="desc">' + esc(c.pedido_externo || "") +
+          "</span></td><td>" + esc(c.canal === "Interno" ? "Vendas internas" : c.canal) + "</td><td>" + esc(c.quando) + '</td><td class="n canc-valor">' +
+          esc(brl.format(c.valor)) + "</td></tr>";
+      }).join("") + "</tbody>";
+  }
+
+  function desenharStatus(d) {
+    var st = $("status");
+    st.classList.remove("erro");
+    st.textContent = "Dados atualizados " + diaHora(d.status.ultima_atualizacao) +
+      ". Último pedido recebido do sistema " + diaHora(d.status.ultimo_pedido) +
+      ". O painel se atualiza sozinho a cada minuto.";
+  }
+
+  // ---------- busca ----------
+  var buscando = false, ultimoOk = null, timer = null, ultimosDados = null;
+
+  function atualizarBotoes() {
+    var it = intervalo();
+    document.querySelectorAll(".periodos button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-periodo") === periodo ? "true" : "false");
+    });
+    document.querySelectorAll(".operacoes button").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-op") === operacao ? "true" : "false");
+    });
+    $("form-datas").classList.toggle("aberto", periodo === "datas");
+    var nomeOp = NOMES_OP[operacao];
+    $("sub-periodo").textContent = it.nome + (nomeOp ? ", " + nomeOp : ", todas as operações");
+    $("rotulo-liquido").textContent = it.rotulo + (nomeOp ? ", " + nomeOp : "");
+    $("t-canais").textContent = operacao === "Mercado Livre" ? "Por tipo de envio" : "Por operação";
+    document.title = "Vendas YEN, " + it.nome.toLowerCase() + (nomeOp ? ", " + nomeOp : "");
+  }
+
+  function buscar() {
+    if (!chave) { pedirChave(); return; }
+    if (buscando) return;
+    buscando = true;
+    var it = intervalo();
+    var url = ENDERECO + "?k=" + encodeURIComponent(chave) + "&de=" + it.de + "&ate=" + it.ate +
+      (operacao ? "&canal=" + encodeURIComponent(operacao) : "");
+    fetch(url, { cache: "no-store" })
+      .then(function (r) {
+        if (r.status === 401) { throw { chave: true }; }
+        if (!r.ok) { return r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.erro || ("erro " + r.status)); }); }
+        return r.json();
+      })
+      .then(function (d) {
+        ultimoOk = Date.now();
+        ultimosDados = d;
+        $("conteudo").hidden = false;
+        $("tela-chave").hidden = true;
+        desenharResumo(d);
+        desenharCanais(d.canais || []);
+        desenharSerie(d);
+        desenharProdutos(d);
+        desenharCancelamentos(d);
+        desenharStatus(d);
+      })
+      .catch(function (e) {
+        if (e && e.chave) {
+          guardar("yen_painel_chave", "");
+          chave = "";
+          pedirChave("A chave de acesso não foi aceita. Confira o link ou cole a chave de novo.");
+          return;
+        }
+        var st = $("status");
+        st.classList.add("erro");
+        st.textContent = "Não foi possível atualizar agora (" + (e && e.message ? e.message : "sem conexão") + "). " +
+          (ultimoOk ? "Mostrando os dados da última atualização. " : "") + "Nova tentativa em 1 minuto.";
+      })
+      .then(function () { buscando = false; });
+  }
+
+  function pedirChave(msg) {
+    $("conteudo").hidden = true;
+    $("tela-chave").hidden = false;
+    if (msg) $("chave-msg").textContent = msg;
+    $("campo-chave").focus();
+  }
+
+  // ---------- eventos ----------
+  document.querySelectorAll(".periodos button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      periodo = b.getAttribute("data-periodo");
+      guardar("yen_painel_periodo", periodo);
+      if (periodo === "datas") {
+        $("data-de").value = datasLivres.de;
+        $("data-ate").value = datasLivres.ate;
+      }
+      atualizarBotoes();
+      buscar();
+    });
+  });
+  document.querySelectorAll(".operacoes button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      operacao = b.getAttribute("data-op");
+      guardar("yen_painel_operacao", operacao);
+      atualizarBotoes();
+      buscar();
+    });
+  });
+  $("form-datas").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var de = $("data-de").value, ate = $("data-ate").value;
+    if (!de || !ate) return;
+    if (ate < de) { var t = de; de = ate; ate = t; }
+    datasLivres = { de: de, ate: ate };
+    guardar("yen_painel_datas", JSON.stringify(datasLivres));
+    atualizarBotoes();
+    buscar();
+  });
+  $("form-chave").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var v = $("campo-chave").value.trim();
+    if (!v) return;
+    chave = v;
+    guardar("yen_painel_chave", v);
+    buscar();
+  });
+  $("btn-tv").addEventListener("click", function () {
+    var liga = !document.body.classList.contains("tv");
+    document.body.classList.toggle("tv", liga);
+    $("btn-tv").textContent = liga ? "Sair do modo TV" : "Modo TV";
+    if (liga && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
+    if (!liga && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
+  });
+  var espera = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(espera);
+    espera = setTimeout(function () { if (ultimosDados) desenharSerie(ultimosDados); }, 200);
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && (!ultimoOk || Date.now() - ultimoOk > 30000)) buscar();
+  });
+
+  if (hash.tv) { document.body.classList.add("tv"); $("btn-tv").textContent = "Sair do modo TV"; }
+  if (periodo === "datas") { $("data-de").value = datasLivres.de; $("data-ate").value = datasLivres.ate; }
+  atualizarBotoes();
+  mostrarOdometro(0);
+  buscar();
+  timer = setInterval(buscar, INTERVALO_MS);
+})();
+</script>
+</body>
+</html>
