@@ -62,13 +62,6 @@ body {
   background-color: var(--fundo);
   background-repeat: no-repeat;
 }
-body.modo-canc {
-  background:
-    radial-gradient(1100px 620px at 0% 0%, rgba(224, 86, 106, .30), transparent 60%),
-    linear-gradient(180deg, #1d0f17, var(--fundo) 520px);
-  background-color: var(--fundo);
-  background-repeat: no-repeat;
-}
 button, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--lavanda); outline-offset: 2px; border-radius: 6px; }
 .num { font-variant-numeric: tabular-nums; }
@@ -138,30 +131,24 @@ button, input { font: inherit; color: inherit; }
   border-color: var(--borda-forte);
   display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 22px 40px; align-items: end;
 }
-body.modo-canc .destaque-dentro {
-  background: linear-gradient(135deg, rgba(224, 86, 106, .30), rgba(224, 86, 106, .05) 70%);
-  border-color: rgba(255, 125, 140, .4);
-}
 .rotulo { margin: 0; font-size: 1.375rem; font-weight: 700; }
 .periodo-texto {
   display: inline-block; margin: 8px 0 14px; padding: 5px 12px; border-radius: 999px;
   background: var(--selecionado); color: var(--lavanda); font-size: .875rem; font-weight: 600;
 }
-body.modo-canc .periodo-texto { background: rgba(224, 86, 106, .25); color: #ffc1c9; }
 .odometro {
-  display: flex; align-items: flex-end; gap: 3px;
-  font-weight: 700; font-size: clamp(2.5rem, 11vw, 4.75rem); line-height: 1;
+  display: flex; align-items: flex-end; gap: .07em;
+  font-weight: 700; font-size: clamp(2.3rem, 10vw, 4.5rem); line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .odometro .moeda { font-size: .42em; color: var(--cinza); margin-right: .2em; align-self: center; font-weight: 600; }
-.odometro .sep { width: .26em; text-align: center; color: var(--cinza); }
+.odometro .sep { width: .3em; text-align: center; color: var(--cinza); }
 .odometro .roda {
-  display: inline-block; height: 1.14em; width: .64em; overflow: hidden; position: relative;
+  display: inline-block; height: 1.14em; width: .78em; overflow: hidden; position: relative;
   background: linear-gradient(180deg, #08050d, #1a1226 50%, #08050d);
   border: 1px solid var(--borda); border-radius: 8px;
 }
-body.modo-canc .odometro .roda { background: linear-gradient(180deg, #0d0508, #2a1019 50%, #0d0508); }
-.odometro .roda.centavo { background: transparent !important; border-color: transparent; color: var(--cinza); width: .52em; }
+.odometro .roda.centavo { background: transparent !important; border-color: transparent; color: var(--cinza); width: .62em; }
 .odometro .fita { display: flex; flex-direction: column; transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
 .odometro .fita span { height: 1.14em; display: grid; place-items: center; }
 .comparacao { margin: 14px 0 0; color: var(--cinza); }
@@ -174,6 +161,7 @@ body.modo-canc .odometro .roda { background: linear-gradient(180deg, #0d0508, #2
 .indicadores dt { color: var(--cinza); font-size: .8125rem; font-weight: 600; }
 .indicadores dd { margin: 3px 0 0; font-size: 1.5rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .indicadores .alerta dd { color: var(--vermelho); }
+.indicadores.tres > div:first-child { grid-column: 1 / -1; }
 
 /* ---------- blocos ---------- */
 main {
@@ -181,6 +169,7 @@ main {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 18px;
 }
 section { overflow: hidden; min-width: 0; }
+main.sem-canc #sec-produtos { grid-column: 1 / -1; }
 section h2 {
   margin: 0; padding: 18px 22px 4px; font-size: 1.0625rem; font-weight: 700; color: var(--texto);
   display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px;
@@ -204,12 +193,10 @@ section h2 small { font-weight: 500; font-size: .8125rem; color: var(--cinza); }
 .grafico text { font-family: var(--fonte); font-size: 11px; fill: var(--cinza); }
 .grafico .grade { stroke: rgba(190, 165, 255, .12); stroke-width: 1; }
 .grafico .coluna { fill: var(--roxo); }
-body.modo-canc .grafico .coluna { fill: var(--vermelho-forte); }
 .grafico .anterior { fill: none; stroke: var(--lavanda); stroke-width: 2.5; stroke-dasharray: 8 6; stroke-linecap: round; opacity: .9; }
 .legenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; color: var(--cinza); font-size: .8125rem; }
 .legenda span { display: inline-flex; align-items: center; gap: 6px; }
 .legenda .l-atual { width: 12px; height: 12px; border-radius: 3px; background: var(--roxo); display: inline-block; }
-body.modo-canc .legenda .l-atual { background: var(--vermelho-forte); }
 .legenda .l-ant { width: 22px; height: 0; border-top: 3px dashed var(--lavanda); display: inline-block; }
 
 /* tabelas */
@@ -263,7 +250,6 @@ th.n { text-align: right; }
   .status { padding: 0 14px 22px; }
   .btn-tv { display: none; }
   .indicadores dd { font-size: 1.1875rem; }
-  .odometro { gap: 2px; }
   section h2 { padding: 16px 16px 2px; }
   .bloco { padding: 12px 16px 18px; }
 }
@@ -320,8 +306,7 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
     </div>
     <span class="filtro-nome">Mostrar</span>
     <div class="grupo" id="g-modo">
-      <button type="button" data-modo="vendas">Vendas</button>
-      <button type="button" data-modo="cancelados" class="b-canc">Cancelados</button>
+      <button type="button" id="btn-canc" class="b-canc" aria-pressed="false">Cancelados</button>
     </div>
   </div>
 </div>
@@ -355,7 +340,7 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
     </div>
   </div>
 
-  <main>
+  <main id="principal" class="sem-canc">
     <section aria-labelledby="t-canais">
       <h2 id="t-canais">Por operação</h2>
       <div class="bloco"><ul class="canais" id="lista-canais"></ul></div>
@@ -369,7 +354,7 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
       </div>
     </section>
 
-    <section aria-labelledby="t-produtos">
+    <section id="sec-produtos" aria-labelledby="t-produtos">
       <h2 id="t-produtos">Produtos mais vendidos</h2>
       <div class="tabela-bloco">
         <div class="tabela-rolagem"><table id="tab-produtos"></table></div>
@@ -377,9 +362,14 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
       </div>
     </section>
 
-    <section aria-labelledby="t-canc">
+    <section id="sec-canc" aria-labelledby="t-canc" hidden>
       <h2 id="t-canc">Pedidos cancelados <small id="canc-total"></small></h2>
       <div class="tabela-bloco"><div class="tabela-rolagem"><table id="tab-canc"></table></div></div>
+    </section>
+
+    <section id="sec-prod-canc" aria-labelledby="t-prod-canc" hidden>
+      <h2 id="t-prod-canc">Produtos cancelados</h2>
+      <div class="tabela-bloco"><div class="tabela-rolagem"><table id="tab-prod-canc"></table></div></div>
     </section>
   </main>
 
@@ -415,6 +405,7 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
   function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function nomeCanal(c) { return c === "Interno" ? "Vendas internas" : c; }
+  function plural(n, um, varios) { return int.format(n) + " " + (n == 1 ? um : varios); }
 
   // ---------- link: ...#k=CHAVE[&tv][&op=Shopee][&canc] ----------
   function lerHash() {
@@ -454,7 +445,7 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
     if (d === somaDias(hojeSP(), -1)) return "ontem às " + hora(isoLocal);
     return "em " + br(d) + " às " + hora(isoLocal);
   }
-  // "1 de dezembro de 2026", "De 1 a 30 de novembro de 2026", "De 24 de novembro a 1 de dezembro de 2026"
+  // "Segunda-feira, 30 de novembro de 2026", "De 1 a 30 de novembro de 2026", "De 24 de novembro a 1 de dezembro de 2026"
   function textoPeriodo(de, ate) {
     var a = partes(de), b = partes(ate), hoje = hojeSP(), txt;
     if (de === ate) {
@@ -473,11 +464,10 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
   // ---------- filtros ----------
   var periodo = ler("yen_painel_periodo") || "hoje";
   var operacao = ler("yen_painel_operacao") || "";
-  var modo = ler("yen_painel_modo") || "vendas";
+  var mostrarCanc = ler("yen_painel_canc") === "1";
   if (hash.op !== undefined) operacao = hash.op === "todas" ? "" : hash.op;
-  if (hash.canc) modo = "cancelados";
+  if (hash.canc) mostrarCanc = true;
   if (!(operacao in NOMES_OP)) operacao = "";
-  if (modo !== "cancelados") modo = "vendas";
   var datasLivres = { de: hojeSP(), ate: hojeSP() };
   try { var sl = JSON.parse(ler("yen_painel_datas") || "null"); if (sl && sl.de && sl.ate) datasLivres = sl; } catch (e) {}
 
@@ -529,66 +519,51 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
   }
 
   function desenharDestaque(d) {
-    var r = d.resumo, a = d.anterior, canc = modo === "cancelados";
+    var r = d.resumo, a = d.anterior;
     var nomeOp = NOMES_OP[operacao];
-    $("rotulo").textContent = (canc ? "Valor cancelado" : "Vendas líquidas") + (nomeOp ? ", " + nomeOp : ", todas as operações");
+    $("rotulo").textContent = "Vendas líquidas" + (nomeOp ? ", " + nomeOp : ", todas as operações");
     $("periodo-texto").textContent = textoPeriodo(d.periodo.de, d.periodo.ate);
 
-    var atual = Number(canc ? r.cancelado : r.liquido);
-    var ant = Number(canc ? a.cancelado : a.liquido);
+    var atual = Number(r.liquido), ant = Number(a.liquido);
     mostrarOdometro(atual);
-
     var comp = $("comparacao");
     if (!ant) {
-      comp.textContent = (canc ? "Sem cancelamentos" : "Sem vendas") + " para comparar com " + d.periodo.comparacao + ".";
+      comp.textContent = "Sem vendas para comparar com " + d.periodo.comparacao + ".";
     } else {
       var v = (atual - ant) / ant * 100;
-      var bom = canc ? v <= 0 : v >= 0;
-      comp.innerHTML = '<strong class="' + (bom ? "bom" : "ruim") + '">' + (v >= 0 ? "▲ " : "▼ ") + pct.format(Math.abs(v)) +
+      comp.innerHTML = '<strong class="' + (v >= 0 ? "bom" : "ruim") + '">' + (v >= 0 ? "▲ " : "▼ ") + pct.format(Math.abs(v)) +
         "%</strong> comparado com " + esc(d.periodo.comparacao) + " (" + esc(brl.format(ant)) + ")";
     }
 
-    if (canc) {
-      indicador(1, "Pedidos cancelados", int.format(r.pedidos_cancelados), r.pedidos_cancelados > 0);
-      indicador(2, "Do total vendido", Number(r.vendido) ? pct.format(r.cancelado / r.vendido * 100) + "%" : "0%");
-      indicador(3, "Vendido no período", brl.format(r.vendido));
-      indicador(4, "Valor médio cancelado", brl.format(r.ticket_medio_cancelado));
-    } else {
-      indicador(1, "Vendido", brl.format(r.vendido));
-      indicador(2, "Cancelado" + (r.pedidos_cancelados ? ", " + int.format(r.pedidos_cancelados) + (r.pedidos_cancelados == 1 ? " pedido" : " pedidos") : ""),
+    indicador(1, "Vendido", brl.format(r.vendido));
+    indicador(3, "Pedidos", int.format(r.pedidos - r.pedidos_cancelados));
+    indicador(4, "Ticket médio", brl.format(r.ticket_medio));
+    // Cancelados: só com o botão ligado
+    $("ind-2").hidden = !mostrarCanc;
+    $("ind-2").parentNode.classList.toggle("tres", !mostrarCanc);
+    if (mostrarCanc) {
+      indicador(2, "Cancelado" + (r.pedidos_cancelados ? ", " + plural(r.pedidos_cancelados, "pedido", "pedidos") : ""),
         brl.format(r.cancelado), Number(r.cancelado) > 0);
-      indicador(3, "Pedidos", int.format(r.pedidos - r.pedidos_cancelados));
-      indicador(4, "Ticket médio", brl.format(r.ticket_medio));
     }
   }
 
   function desenharCanais(d) {
-    var canc = modo === "cancelados";
-    $("t-canais").textContent = (operacao === "Mercado Livre" ? "Por tipo de envio" : "Por operação") + (canc ? ", cancelados" : "");
-    var campo = canc ? "cancelado" : "liquido";
-    var lista = (d.canais || []).filter(function (c) { return Number(c[campo]) > 0; })
-      .sort(function (x, y) { return Number(y[campo]) - Number(x[campo]); });
+    $("t-canais").textContent = operacao === "Mercado Livre" ? "Por tipo de envio" : "Por operação";
+    var lista = (d.canais || []).filter(function (c) { return Number(c.liquido) > 0 || (mostrarCanc && Number(c.cancelado) > 0); })
+      .sort(function (x, y) { return Number(y.liquido) - Number(x.liquido); });
     var ul = $("lista-canais");
-    if (!lista.length) {
-      ul.innerHTML = '<li class="vazio">' + (canc ? "Nenhum cancelamento neste período." : "Nenhuma venda neste período.") + "</li>";
-      return;
-    }
-    var total = lista.reduce(function (s, c) { return s + Number(c[campo]); }, 0) || 1;
-    var maior = Number(lista[0][campo]) || 1;
+    if (!lista.length) { ul.innerHTML = '<li class="vazio">Nenhuma venda neste período.</li>'; return; }
+    var total = lista.reduce(function (s, c) { return s + Number(c.liquido); }, 0) || 1;
+    var maior = Number(lista[0].liquido) || 1;
     ul.innerHTML = lista.map(function (c) {
       var cor = CORES[c.canal] || "var(--c-outro)";
-      var info;
-      if (canc) {
-        info = int.format(c.pedidos_cancelados) + (c.pedidos_cancelados == 1 ? " pedido cancelado" : " pedidos cancelados") +
-          ", " + pct.format(Number(c.cancelado) / Number(c.vendido) * 100) + "% do que o canal vendeu";
-      } else {
-        info = int.format(c.pedidos) + (c.pedidos == 1 ? " pedido" : " pedidos") + ", " +
-          pct.format(Number(c.liquido) / total * 100) + "% do total" +
-          (Number(c.cancelado) > 0 ? ", " + brl.format(c.cancelado) + " cancelado" : "");
+      var info = plural(c.pedidos, "pedido", "pedidos") + ", " + pct.format(Number(c.liquido) / total * 100) + "% do total";
+      if (mostrarCanc && Number(c.cancelado) > 0) {
+        info += ", " + brl.format(c.cancelado) + " cancelado (" + plural(c.pedidos_cancelados, "pedido", "pedidos") + ")";
       }
       return '<li class="canal-linha"><span class="canal-nome"><i style="background:' + cor + '"></i>' + esc(nomeCanal(c.canal)) +
-        '</span><span class="canal-valor">' + esc(brl.format(c[campo])) + "</span>" +
-        '<span class="canal-barra"><span style="width:' + (Number(c[campo]) / maior * 100).toFixed(1) + "%;background:" + cor + '"></span></span>' +
+        '</span><span class="canal-valor">' + esc(brl.format(c.liquido)) + "</span>" +
+        '<span class="canal-barra"><span style="width:' + (Number(c.liquido) / maior * 100).toFixed(1) + "%;background:" + cor + '"></span></span>' +
         '<span class="canal-info">' + esc(info) + "</span></li>";
     }).join("");
   }
@@ -601,22 +576,20 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
   function desenharSerie(d) {
-    var canc = modo === "cancelados";
     var serie = d.serie || [];
     var porHora = d.periodo.dias === 1;
     var ehHoje = d.periodo.ate >= hojeSP();
     var horaAgora = Number((d.status.agora || "").slice(11, 13));
-    var campo = canc ? "cancelado" : "valor", campoAnt = canc ? "anterior_cancelado" : "anterior";
-    $("t-serie").textContent = (canc ? "Cancelamentos " : "Vendas ") + (porHora ? "ao longo do dia" : "dia a dia");
+    $("t-serie").textContent = "Vendas " + (porHora ? "ao longo do dia" : "dia a dia");
 
     var caixa = $("grafico");
     var W = Math.max(300, Math.round(caixa.clientWidth || 720));
     var H = W > 600 ? 280 : 210, mE = 56, mD = 8, mT = 10, mB = 26;
     var larg = W - mE - mD, alt = H - mT - mB;
     var maxV = 0;
-    serie.forEach(function (p) { maxV = Math.max(maxV, Number(p[campo] || 0), porHora ? Number(p[campoAnt] || 0) : 0); });
+    serie.forEach(function (p) { maxV = Math.max(maxV, Number(p.valor || 0), porHora ? Number(p.anterior || 0) : 0); });
     if (!maxV) {
-      caixa.innerHTML = '<p class="vazio">' + (canc ? "Nenhum cancelamento neste período." : "Nenhuma venda neste período.") + "</p>";
+      caixa.innerHTML = '<p class="vazio">Nenhuma venda neste período.</p>';
       $("legenda").innerHTML = "";
       return;
     }
@@ -633,7 +606,7 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
     }
     var cada = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(larg / 38))));
     serie.forEach(function (p, i) {
-      var v = Number(p[campo] || 0), yy = y(v), x = mE + i * bw + bw * 0.18, w = bw * 0.64;
+      var v = Number(p.valor || 0), yy = y(v), x = mE + i * bw + bw * 0.18, w = bw * 0.64;
       svg += '<rect class="coluna" x="' + x.toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + w.toFixed(1) +
         '" height="' + Math.max(0, mT + alt - yy).toFixed(1) + '" rx="2"><title>' + esc(p.rotulo + ": " + brl.format(v)) + "</title></rect>";
       if (i % cada === 0) svg += '<text x="' + (mE + i * bw + bw / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(p.rotulo) + "</text>";
@@ -641,7 +614,7 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
     if (porHora) {
       var ultimo = ehHoje ? horaAgora : n - 1;
       var pts = serie.slice(0, ultimo + 1).map(function (p, i) {
-        return (mE + i * bw + bw / 2).toFixed(1) + "," + y(Number(p[campoAnt] || 0)).toFixed(1);
+        return (mE + i * bw + bw / 2).toFixed(1) + "," + y(Number(p.anterior || 0)).toFixed(1);
       });
       svg += '<polyline class="anterior" points="' + pts.join(" ") + '"/>';
     }
@@ -651,43 +624,46 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
       : "";
   }
 
+  function tabelaProdutos(lista, comPedidos, vermelho) {
+    return '<thead><tr><th></th><th>Produto</th>' + (comPedidos ? '<th class="n">Pedidos</th>' : "") +
+      '<th class="n">Qtd.</th><th class="n">Valor</th></tr></thead><tbody>' +
+      lista.map(function (p, i) {
+        return '<tr><td class="pos">' + (i + 1) + '</td><td><span class="sku">' + esc(p.sku || "sem código") + '</span><span class="desc">' +
+          esc(p.descricao || "") + "</span></td>" + (comPedidos ? '<td class="n">' + int.format(p.pedidos) + "</td>" : "") +
+          '<td class="n">' + int.format(Number(p.quantidade)) + '</td><td class="n">' +
+          (vermelho ? '<span class="etq-canc">' + esc(brl.format(p.valor)) + "</span>" : esc(brl.format(p.valor))) + "</td></tr>";
+      }).join("") + "</tbody>";
+  }
+
   function desenharProdutos(d) {
-    var canc = modo === "cancelados";
-    var lista = canc ? (d.produtos_cancelados || []) : (d.produtos || []);
-    $("t-produtos").textContent = canc ? "Produtos cancelados" : "Produtos mais vendidos";
-    var t = $("tab-produtos");
-    if (!lista.length) {
-      t.innerHTML = '<tbody><tr><td class="vazio">' + (canc ? "Nenhum produto cancelado neste período." : "Nenhum produto vendido neste período.") + "</td></tr></tbody>";
-    } else {
-      t.innerHTML = '<thead><tr><th></th><th>Produto</th>' + (canc ? '<th class="n">Pedidos</th>' : "") +
-        '<th class="n">Qtd.</th><th class="n">Valor</th></tr></thead><tbody>' +
-        lista.map(function (p, i) {
-          return '<tr><td class="pos">' + (i + 1) + '</td><td><span class="sku">' + esc(p.sku || "sem código") + '</span><span class="desc">' +
-            esc(p.descricao || "") + "</span></td>" + (canc ? '<td class="n">' + int.format(p.pedidos) + "</td>" : "") +
-            '<td class="n">' + int.format(Number(p.quantidade)) + '</td><td class="n">' +
-            (canc ? '<span class="etq-canc">' + esc(brl.format(p.valor)) + "</span>" : esc(brl.format(p.valor))) + "</td></tr>";
-        }).join("") + "</tbody>";
-    }
+    var lista = d.produtos || [], t = $("tab-produtos");
+    t.innerHTML = lista.length ? tabelaProdutos(lista, false, false)
+      : '<tbody><tr><td class="vazio">Nenhum produto vendido neste período.</td></tr></tbody>';
     var pend = Number(d.status.itens_pendentes || 0), aviso = $("aviso-itens");
     aviso.hidden = pend <= 0;
     if (pend > 0) aviso.textContent = int.format(pend) + (pend === 1 ? " pedido deste período ainda está" : " pedidos deste período ainda estão") +
       " com os produtos sendo carregados. Os totais já estão completos.";
   }
 
-  function desenharCancelamentos(d) {
+  function desenharCancelados(d) {
+    $("sec-canc").hidden = !mostrarCanc;
+    $("sec-prod-canc").hidden = !mostrarCanc;
+    $("principal").classList.toggle("sem-canc", !mostrarCanc);
+    if (!mostrarCanc) return;
+
     var lista = d.cancelamentos || [], t = $("tab-canc");
-    $("canc-total").textContent = lista.length ? brl.format(d.resumo.cancelado) + " em " + int.format(d.resumo.pedidos_cancelados) +
-      (d.resumo.pedidos_cancelados == 1 ? " pedido" : " pedidos") : "";
-    if (!lista.length) {
-      t.innerHTML = '<tbody><tr><td class="vazio">Nenhum pedido cancelado neste período.</td></tr></tbody>';
-      return;
-    }
-    t.innerHTML = '<thead><tr><th>Pedido</th><th>Operação</th><th>Data</th><th class="n">Valor</th></tr></thead><tbody>' +
-      lista.map(function (c) {
-        return '<tr><td><span class="sku">' + esc(c.pedido) + '</span><span class="desc">' + esc(c.pedido_externo || "") +
-          "</span></td><td>" + esc(nomeCanal(c.canal)) + "</td><td>" + esc(c.quando) +
-          '</td><td class="n"><span class="etq-canc">' + esc(brl.format(c.valor)) + "</span></td></tr>";
-      }).join("") + "</tbody>";
+    $("canc-total").textContent = lista.length ? brl.format(d.resumo.cancelado) + " em " + plural(d.resumo.pedidos_cancelados, "pedido", "pedidos") : "";
+    t.innerHTML = !lista.length ? '<tbody><tr><td class="vazio">Nenhum pedido cancelado neste período.</td></tr></tbody>'
+      : '<thead><tr><th>Pedido</th><th>Operação</th><th>Data</th><th class="n">Valor</th></tr></thead><tbody>' +
+        lista.map(function (c) {
+          return '<tr><td><span class="sku">' + esc(c.pedido) + '</span><span class="desc">' + esc(c.pedido_externo || "") +
+            "</span></td><td>" + esc(nomeCanal(c.canal)) + "</td><td>" + esc(c.quando) +
+            '</td><td class="n"><span class="etq-canc">' + esc(brl.format(c.valor)) + "</span></td></tr>";
+        }).join("") + "</tbody>";
+
+    var prods = d.produtos_cancelados || [];
+    $("tab-prod-canc").innerHTML = prods.length ? tabelaProdutos(prods, true, true)
+      : '<tbody><tr><td class="vazio">Nenhum produto cancelado neste período.</td></tr></tbody>';
   }
 
   function desenharStatus(d) {
@@ -699,12 +675,11 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
   }
 
   function desenharTudo(d) {
-    document.body.classList.toggle("modo-canc", modo === "cancelados");
     desenharDestaque(d);
     desenharCanais(d);
     desenharSerie(d);
     desenharProdutos(d);
-    desenharCancelamentos(d);
+    desenharCancelados(d);
     desenharStatus(d);
   }
 
@@ -718,12 +693,11 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
     var it = intervalo(), nomeOp = NOMES_OP[operacao];
     marcar("g-periodo", "data-periodo", periodo);
     marcar("g-operacao", "data-op", operacao);
-    marcar("g-modo", "data-modo", modo);
+    $("btn-canc").setAttribute("aria-pressed", mostrarCanc ? "true" : "false");
     $("form-datas").hidden = periodo !== "datas";
     $("nome-datas").hidden = periodo !== "datas";
-    $("sub-titulo").textContent = it.nome + ", " + (nomeOp || "todas as operações") + (modo === "cancelados" ? ", cancelados" : "");
+    $("sub-titulo").textContent = it.nome + ", " + (nomeOp || "todas as operações");
     document.title = "Vendas YEN, " + it.nome.toLowerCase() + (nomeOp ? ", " + nomeOp : "");
-    document.body.classList.toggle("modo-canc", modo === "cancelados");
   }
 
   // ---------- busca ----------
@@ -797,13 +771,11 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
       buscar();
     });
   });
-  document.querySelectorAll("#g-modo button").forEach(function (b) {
-    b.addEventListener("click", function () {
-      modo = b.getAttribute("data-modo");
-      guardar("yen_painel_modo", modo);
-      atualizarBotoes();
-      if (ultimosDados) desenharTudo(ultimosDados); // mesmos dados, outra visão: sem nova busca
-    });
+  $("btn-canc").addEventListener("click", function () {
+    mostrarCanc = !mostrarCanc;
+    guardar("yen_painel_canc", mostrarCanc ? "1" : "0");
+    atualizarBotoes();
+    if (ultimosDados) desenharTudo(ultimosDados); // mesmos dados, só mostra ou esconde: sem nova busca
   });
   $("form-datas").addEventListener("submit", function (ev) {
     ev.preventDefault();
