@@ -133,18 +133,18 @@ button, input { font: inherit; color: inherit; }
   background: var(--selecionado); color: var(--lavanda); font-size: .875rem; font-weight: 600;
 }
 .odometro {
-  display: flex; align-items: flex-end; gap: .07em;
+  display: flex; align-items: flex-end; gap: .11em;
   font-weight: 700; font-size: clamp(2.3rem, 10vw, 4.5rem); line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .odometro .moeda { font-size: .42em; color: var(--cinza); margin-right: .2em; align-self: center; font-weight: 600; }
 .odometro .sep { width: .3em; text-align: center; color: var(--cinza); }
 .odometro .roda {
-  display: inline-block; height: 1.14em; width: .78em; overflow: hidden; position: relative;
+  display: inline-block; height: 1.14em; width: .84em; overflow: hidden; position: relative; flex: none;
   background: linear-gradient(180deg, #08050d, #1a1226 50%, #08050d);
   border: 1px solid var(--borda); border-radius: 8px;
 }
-.odometro .roda.centavo { background: transparent !important; border-color: transparent; color: var(--cinza); width: .62em; }
+.odometro .roda.centavo { background: transparent !important; border-color: transparent; color: var(--cinza); width: .64em; }
 .odometro .fita { display: flex; flex-direction: column; transition: transform .9s cubic-bezier(.2, .8, .2, 1); }
 .odometro .fita span { height: 1.14em; display: grid; place-items: center; }
 .comparacao { margin: 14px 0 0; color: var(--cinza); }
@@ -266,7 +266,22 @@ th.n { text-align: right; }
 /* ---------- modo TV ---------- */
 body.tv { font-size: 18px; }
 body.tv .filtros { display: none; }
-body.tv .odometro { font-size: clamp(4rem, 8.5vw, 7.5rem); }
+body.tv .odometro { font-size: clamp(3.2rem, 6.4vw, 6.2rem); gap: .15em; }
+body.tv .odometro .roda { width: .9em; border-radius: 10px; }
+body.tv .odometro .roda.centavo { width: .66em; }
+body.tv .destaque-dentro { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+.rotacao { display: none; }
+body.tv.girando .rotacao { display: flex; gap: 8px; align-items: center; margin-right: 8px; }
+.rotacao span {
+  padding: 6px 12px; border-radius: 999px; font-size: .8125rem; font-weight: 600;
+  color: var(--cinza); border: 1px solid var(--borda); position: relative; overflow: hidden;
+}
+.rotacao span.ativa { color: #fff; background: var(--selecionado); border-color: var(--lavanda-forte); }
+.rotacao span.ativa::after {
+  content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%;
+  background: var(--lavanda); transform-origin: left; animation: girar var(--tempo-giro, 20s) linear forwards;
+}
+@keyframes girar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 body.tv .indicadores dd { font-size: 2.25rem; }
 body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { max-width: none; }
 
@@ -285,6 +300,7 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
       <span class="pilula">Conta YEN</span>
       <p id="sub-titulo">Carregando…</p>
     </div>
+    <div class="rotacao" id="rotacao" aria-live="polite"></div>
     <button type="button" class="btn-tv" id="btn-tv">Modo TV</button>
   </div>
 </header>
@@ -549,8 +565,8 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
         "%</strong> comparado com " + esc(d.periodo.comparacao) + " (" + esc(brl.format(ant)) + ")";
     }
 
-    indicador(1, "Vendido", brl.format(r.vendido));
-    indicador(3, "Pedidos", int.format(r.pedidos - r.pedidos_cancelados));
+    indicador(1, "Pedidos", int.format(r.pedidos - r.pedidos_cancelados));
+    indicador(3, "Unidades vendidas", int.format(Number(r.unidades || 0)));
     indicador(4, "Ticket médio", brl.format(r.ticket_medio));
     // Cancelados: só com o botão ligado
     $("ind-2").hidden = !mostrarCanc;
@@ -858,10 +874,55 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
     guardar("yen_painel_chave", v);
     buscar();
   });
+  // ---------- modo TV: alterna as operações sozinho ----------
+  var GIRO = [
+    { op: "Mercado Livre", nome: "Mercado Livre" },
+    { op: "Interno", nome: "Vendas internas" },
+    { op: "Shopee", nome: "Shopee" },
+    { op: "", nome: "Todas as operações" }
+  ];
+  var TEMPO_GIRO_MS = 20000;
+  var timerGiro = null, passoGiro = 0, opAntesDaTv = null;
+  document.documentElement.style.setProperty("--tempo-giro", (TEMPO_GIRO_MS / 1000) + "s");
+
+  function mostrarGiro() {
+    var box = $("rotacao");
+    box.innerHTML = GIRO.map(function (g, i) {
+      return '<span class="' + (i === passoGiro ? "ativa" : "") + '">' + esc(g.nome) + "</span>";
+    }).join("");
+  }
+  function passoDoGiro() {
+    operacao = GIRO[passoGiro].op;
+    atualizarBotoes();
+    mostrarGiro();
+    buscar();
+  }
+  function iniciarGiro() {
+    if (timerGiro) return;
+    opAntesDaTv = operacao;
+    passoGiro = 0;
+    document.body.classList.add("girando");
+    passoDoGiro();
+    timerGiro = setInterval(function () {
+      passoGiro = (passoGiro + 1) % GIRO.length;
+      passoDoGiro();
+    }, TEMPO_GIRO_MS);
+  }
+  function pararGiro() {
+    if (!timerGiro) return;
+    clearInterval(timerGiro);
+    timerGiro = null;
+    document.body.classList.remove("girando");
+    operacao = opAntesDaTv || "";
+    atualizarBotoes();
+    buscar();
+  }
+
   $("btn-tv").addEventListener("click", function () {
     var liga = !document.body.classList.contains("tv");
     document.body.classList.toggle("tv", liga);
     $("btn-tv").textContent = liga ? "Sair do modo TV" : "Modo TV";
+    if (liga) iniciarGiro(); else pararGiro();
     if (liga && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
     if (!liga && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
   });
@@ -874,11 +935,17 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
     if (!document.hidden && (!ultimoOk || Date.now() - ultimoOk > 30000)) buscar();
   });
 
-  if (hash.tv) { document.body.classList.add("tv"); $("btn-tv").textContent = "Sair do modo TV"; }
   if (periodo === "datas") { $("data-de").value = datasLivres.de; $("data-ate").value = datasLivres.ate; }
   atualizarBotoes();
   mostrarOdometro(0);
-  buscar();
+  if (hash.tv) {
+    document.body.classList.add("tv");
+    $("btn-tv").textContent = "Sair do modo TV";
+    // link com &op=... fixa uma operação na TV; sem ele, alterna as quatro
+    if (hash.op === undefined) iniciarGiro(); else buscar();
+  } else {
+    buscar();
+  }
   setInterval(buscar, INTERVALO_MS);
 })();
 </script>
