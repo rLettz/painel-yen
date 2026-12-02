@@ -37,6 +37,7 @@
   --c-shopee: #ff6a45;
   --c-interno: #c6b3ff;
   --c-site: #ff8ad8;
+  --c-online: #4fd1d9;
   --c-outro: #8a94a3;
   --fonte: "Segoe UI", "Segoe UI Variable", system-ui, -apple-system, Roboto, Arial, sans-serif;
   --mono: Consolas, "Cascadia Mono", "SFMono-Regular", Menlo, monospace;
@@ -150,6 +151,7 @@ button, input { font: inherit; color: inherit; }
 .comparacao strong { font-weight: 700; padding: 2px 8px; border-radius: 6px; margin-right: 4px; }
 .comparacao .bom { background: var(--verde-fundo); color: var(--verde); }
 .comparacao .ruim { background: var(--vermelho-fundo); color: var(--vermelho); }
+.aguardando { margin: 8px 0 0; color: var(--ambar); font-size: .875rem; }
 
 .indicadores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
 .indicadores > div { background: rgba(0, 0, 0, .28); border: 1px solid var(--borda); border-radius: 12px; padding: 11px 14px; }
@@ -188,6 +190,18 @@ section h2 small { font-weight: 500; font-size: .8125rem; color: var(--cinza); }
 .grafico text { font-family: var(--fonte); font-size: 11px; fill: var(--cinza); }
 .grafico .grade { stroke: rgba(190, 165, 255, .12); stroke-width: 1; }
 .grafico .coluna { fill: var(--roxo); }
+.grafico .coluna.ativa { fill: var(--lavanda); }
+.grafico .alvo { fill: transparent; cursor: pointer; }
+#grafico { position: relative; }
+.dica {
+  position: absolute; z-index: 5; pointer-events: none;
+  transform: translate(-50%, calc(-100% - 10px));
+  background: #1d1430; border: 1px solid var(--borda-forte); border-radius: 10px;
+  padding: 8px 11px; font-size: .8125rem; line-height: 1.35; white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+}
+.dica b { display: block; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.dica span { color: var(--cinza); }
 .grafico .anterior { fill: none; stroke: var(--lavanda); stroke-width: 2.5; stroke-dasharray: 8 6; stroke-linecap: round; opacity: .9; }
 .legenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; color: var(--cinza); font-size: .8125rem; }
 .legenda span { display: inline-flex; align-items: center; gap: 6px; }
@@ -326,6 +340,7 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
         <span class="periodo-texto" id="periodo-texto">&nbsp;</span>
         <div class="odometro" id="odometro" role="img" aria-live="polite" aria-label="Carregando"></div>
         <p class="comparacao" id="comparacao">&nbsp;</p>
+        <p class="aguardando" id="aguardando" hidden></p>
       </div>
       <dl class="indicadores">
         <div id="ind-1"><dt></dt><dd>–</dd></div>
@@ -381,7 +396,8 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
   var TZ = "America/Sao_Paulo";
   var CORES = {
     "ML Normal": "var(--c-ml-normal)", "ML Full": "var(--c-ml-full)", "ML Flex": "var(--c-ml-flex)",
-    "Shopee": "var(--c-shopee)", "Interno": "var(--c-interno)", "Site": "var(--c-site)"
+    "Shopee": "var(--c-shopee)", "Interno": "var(--c-interno)", "Site": "var(--c-site)",
+    "Online direto": "var(--c-online)"
   };
   var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   var NOMES_OP = { "": "", "Mercado Livre": "Mercado Livre", "Shopee": "Shopee", "Interno": "Vendas internas" };
@@ -400,7 +416,11 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
   }
   function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function ler(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function nomeCanal(c) { return c === "Interno" ? "Vendas internas" : c; }
+  function nomeCanal(c) {
+    if (c === "Interno") return "Vendas internas";
+    if (c === "Online direto") return "Online direto (sem marketplace)";
+    return c;
+  }
   function plural(n, um, varios) { return int.format(n) + " " + (n == 1 ? um : varios); }
 
   // ---------- link: ...#k=CHAVE[&tv][&op=Shopee][&canc] ----------
@@ -531,6 +551,13 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
         "%</strong> comparado com " + esc(d.periodo.comparacao) + " (" + esc(brl.format(ant)) + ")";
     }
 
+    var ag = d.aguardando_nota || { valor: 0, pedidos: 0 }, elAg = $("aguardando");
+    elAg.hidden = !(Number(ag.pedidos) > 0);
+    if (Number(ag.pedidos) > 0) {
+      elAg.textContent = "Mais " + brl.format(ag.valor) + " em " + plural(ag.pedidos, "pedido", "pedidos") +
+        " dos vendedores aguardando nota (entram no total quando faturados).";
+    }
+
     indicador(1, "Vendido", brl.format(r.vendido));
     indicador(3, "Pedidos", int.format(r.pedidos - r.pedidos_cancelados));
     indicador(4, "Ticket médio", brl.format(r.ticket_medio));
@@ -603,8 +630,8 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
     var cada = Math.max(1, Math.ceil(n / Math.max(1, Math.floor(larg / 38))));
     serie.forEach(function (p, i) {
       var v = Number(p.valor || 0), yy = y(v), x = mE + i * bw + bw * 0.18, w = bw * 0.64;
-      svg += '<rect class="coluna" x="' + x.toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + w.toFixed(1) +
-        '" height="' + Math.max(0, mT + alt - yy).toFixed(1) + '" rx="2"><title>' + esc(p.rotulo + ": " + brl.format(v)) + "</title></rect>";
+      svg += '<rect class="coluna" data-c="' + i + '" x="' + x.toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + w.toFixed(1) +
+        '" height="' + Math.max(0, mT + alt - yy).toFixed(1) + '" rx="2"/>';
       if (i % cada === 0) svg += '<text x="' + (mE + i * bw + bw / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(p.rotulo) + "</text>";
     });
     if (porHora) {
@@ -614,10 +641,59 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
       });
       svg += '<polyline class="anterior" points="' + pts.join(" ") + '"/>';
     }
-    caixa.innerHTML = svg + "</svg>";
+    // áreas invisíveis da altura do gráfico: facilitam passar o mouse ou tocar em colunas baixas
+    serie.forEach(function (p, i) {
+      svg += '<rect class="alvo" data-i="' + i + '" x="' + (mE + i * bw).toFixed(1) + '" y="' + mT + '" width="' + bw.toFixed(1) + '" height="' + alt + '"/>';
+    });
+    caixa.innerHTML = svg + '</svg><div class="dica" hidden></div>';
+    ligarDica(caixa, serie, porHora, ehHoje, horaAgora, d.periodo);
     $("legenda").innerHTML = porHora
       ? '<span><i class="l-atual"></i>' + (ehHoje ? "Hoje" : "Dia escolhido") + '</span><span><i class="l-ant"></i>' + esc(cap(d.periodo.comparacao)) + "</span>"
       : "";
+  }
+
+  var DIAS_SEMANA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+  function rotuloDica(p, porHora, periodo) {
+    if (porHora) return p.rotulo.replace("h", "h às ") + String(Number(p.rotulo.slice(0, 2)) + 1).padStart(2, "0") + "h";
+    // "DD/MM" -> dia da semana, usando o ano do período
+    var dd = p.rotulo.slice(0, 2), mm = p.rotulo.slice(3, 5);
+    var ano = periodo.de.slice(5, 7) <= mm ? periodo.de.slice(0, 4) : periodo.ate.slice(0, 4);
+    var dt = new Date(ano + "-" + mm + "-" + dd + "T12:00:00Z");
+    return DIAS_SEMANA[dt.getUTCDay()] + ", " + p.rotulo;
+  }
+  function ligarDica(caixa, serie, porHora, ehHoje, horaAgora, periodo) {
+    var svg = caixa.querySelector("svg"), dica = caixa.querySelector(".dica"), ativa = null;
+    if (!svg) return;
+    function esconder() {
+      dica.hidden = true;
+      if (ativa) ativa.classList.remove("ativa");
+      ativa = null;
+    }
+    function mostrar(ev) {
+      var alvo = ev.target.closest ? ev.target.closest("[data-i]") : null;
+      if (!alvo) { esconder(); return; }
+      var i = Number(alvo.getAttribute("data-i")), p = serie[i];
+      var col = svg.querySelector('.coluna[data-c="' + i + '"]');
+      if (ativa && ativa !== col) ativa.classList.remove("ativa");
+      ativa = col;
+      if (col) col.classList.add("ativa");
+      var html = "<span>" + esc(rotuloDica(p, porHora, periodo)) + "</span><b>" + esc(brl.format(Number(p.valor || 0))) + "</b>";
+      if (porHora && (!ehHoje || i <= horaAgora)) {
+        html += "<span>" + esc(cap(periodo.comparacao)) + ": " + esc(brl.format(Number(p.anterior || 0))) + "</span>";
+      }
+      dica.innerHTML = html;
+      dica.hidden = false;
+      var cx = caixa.getBoundingClientRect(), r = (col || alvo).getBoundingClientRect();
+      var x = r.left + r.width / 2 - cx.left, topo = Math.min(r.top, cx.top + cx.height - 30) - cx.top;
+      // não deixa a dica sair pelas laterais
+      var meia = dica.offsetWidth / 2;
+      x = Math.max(meia, Math.min(cx.width - meia, x));
+      dica.style.left = x + "px";
+      dica.style.top = Math.max(dica.offsetHeight + 10, topo) + "px";
+    }
+    svg.addEventListener("pointermove", mostrar);
+    svg.addEventListener("pointerdown", mostrar);
+    svg.addEventListener("pointerleave", esconder);
   }
 
   function tabelaProdutos(lista, comPedidos, vermelho) {
