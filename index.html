@@ -133,7 +133,7 @@ button, input { font: inherit; color: inherit; }
   background: var(--selecionado); color: var(--lavanda); font-size: .875rem; font-weight: 600;
 }
 .odometro {
-  display: flex; align-items: flex-end; gap: .11em;
+  display: flex; flex-wrap: nowrap; width: max-content; max-width: none; align-items: flex-end; gap: .11em;
   font-weight: 700; font-size: clamp(2.3rem, 10vw, 4.5rem); line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -538,6 +538,16 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
     var dig = texto.replace(/\D/g, ""), fitas = odo.querySelectorAll(".fita");
     for (var i = 0; i < fitas.length; i++) fitas[i].style.transform = "translateY(" + (-Number(dig[i]) * 1.14) + "em)";
     odo.setAttribute("aria-label", texto);
+    ajustarOdometro();
+  }
+  // Diminui o contador o quanto for preciso para caber no espaço (valores na casa do milhão)
+  function ajustarOdometro() {
+    odo.style.fontSize = "";
+    var caixa = odo.parentElement.clientWidth, largura = odo.scrollWidth;
+    if (caixa > 0 && largura > caixa) {
+      var atual = parseFloat(getComputedStyle(odo).fontSize);
+      odo.style.fontSize = Math.floor(atual * caixa / largura * 0.98) + "px";
+    }
   }
 
   // ---------- desenho ----------
@@ -923,13 +933,14 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
     document.body.classList.toggle("tv", liga);
     $("btn-tv").textContent = liga ? "Sair do modo TV" : "Modo TV";
     if (liga) iniciarGiro(); else pararGiro();
+    setTimeout(ajustarOdometro, 50);
     if (liga && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
     if (!liga && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
   });
   var espera = null;
   window.addEventListener("resize", function () {
     clearTimeout(espera);
-    espera = setTimeout(function () { if (ultimosDados) desenharSerie(ultimosDados); }, 200);
+    espera = setTimeout(function () { ajustarOdometro(); if (ultimosDados) desenharSerie(ultimosDados); }, 200);
   });
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && (!ultimoOk || Date.now() - ultimoOk > 30000)) buscar();
