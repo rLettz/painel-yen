@@ -151,7 +151,6 @@ button, input { font: inherit; color: inherit; }
 .comparacao strong { font-weight: 700; padding: 2px 8px; border-radius: 6px; margin-right: 4px; }
 .comparacao .bom { background: var(--verde-fundo); color: var(--verde); }
 .comparacao .ruim { background: var(--vermelho-fundo); color: var(--vermelho); }
-.aguardando { margin: 8px 0 0; color: var(--ambar); font-size: .875rem; }
 
 .indicadores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
 .indicadores > div { background: rgba(0, 0, 0, .28); border: 1px solid var(--borda); border-radius: 12px; padding: 11px 14px; }
@@ -340,7 +339,6 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
         <span class="periodo-texto" id="periodo-texto">&nbsp;</span>
         <div class="odometro" id="odometro" role="img" aria-live="polite" aria-label="Carregando"></div>
         <p class="comparacao" id="comparacao">&nbsp;</p>
-        <p class="aguardando" id="aguardando" hidden></p>
       </div>
       <dl class="indicadores">
         <div id="ind-1"><dt></dt><dd>–</dd></div>
@@ -549,13 +547,6 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
       var v = (atual - ant) / ant * 100;
       comp.innerHTML = '<strong class="' + (v >= 0 ? "bom" : "ruim") + '">' + (v >= 0 ? "▲ " : "▼ ") + pct.format(Math.abs(v)) +
         "%</strong> comparado com " + esc(d.periodo.comparacao) + " (" + esc(brl.format(ant)) + ")";
-    }
-
-    var ag = d.aguardando_nota || { valor: 0, pedidos: 0 }, elAg = $("aguardando");
-    elAg.hidden = !(Number(ag.pedidos) > 0);
-    if (Number(ag.pedidos) > 0) {
-      elAg.textContent = "Mais " + brl.format(ag.valor) + " em " + plural(ag.pedidos, "pedido", "pedidos") +
-        " dos vendedores aguardando nota (entram no total quando faturados).";
     }
 
     indicador(1, "Vendido", brl.format(r.vendido));
