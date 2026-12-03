@@ -371,6 +371,7 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
     <span class="filtro-nome">Mostrar</span>
     <div class="grupo" id="g-modo">
       <button type="button" id="btn-canc" class="b-canc" aria-pressed="false">Cancelados</button>
+      <button type="button" id="btn-metas" aria-pressed="false">Metas</button>
     </div>
   </div>
 </div>
@@ -550,6 +551,7 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
   var periodo = ler("yen_painel_periodo") || "hoje";
   var operacao = ler("yen_painel_operacao") || "";
   var mostrarCanc = ler("yen_painel_canc") === "1";
+  var mostrarMetas = ler("yen_painel_metas") === "1";
   if (hash.op !== undefined) operacao = hash.op === "todas" ? "" : hash.op;
   if (hash.canc) mostrarCanc = true;
   if (!(operacao in NOMES_OP)) operacao = "";
@@ -671,7 +673,7 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
   // Vendedores da equipe, por grupo, com metas do mês e do dia
   function htmlEquipe(d) {
     var eq = d.equipe;
-    if (!eq || !eq.vendedores || !eq.vendedores.length) return "";
+    if (!mostrarMetas || !eq || !eq.vendedores || !eq.vendedores.length) return "";
     if (operacao !== "" && operacao !== "Interno") return "";
     var umDia = d.periodo.dias === 1;
     var mostraDia = umDia && eq.dia_util;
@@ -881,6 +883,7 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
     marcar("g-periodo", "data-periodo", periodo);
     marcar("g-operacao", "data-op", operacao);
     $("btn-canc").setAttribute("aria-pressed", mostrarCanc ? "true" : "false");
+    $("btn-metas").setAttribute("aria-pressed", mostrarMetas ? "true" : "false");
     $("form-datas").hidden = periodo !== "datas";
     $("nome-datas").hidden = periodo !== "datas";
     $("sub-titulo").textContent = it.nome + ", " + (nomeOp || "todas as operações");
@@ -963,6 +966,12 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
     guardar("yen_painel_canc", mostrarCanc ? "1" : "0");
     atualizarBotoes();
     if (ultimosDados) desenharTudo(ultimosDados); // mesmos dados, só mostra ou esconde: sem nova busca
+  });
+  $("btn-metas").addEventListener("click", function () {
+    mostrarMetas = !mostrarMetas;
+    guardar("yen_painel_metas", mostrarMetas ? "1" : "0");
+    atualizarBotoes();
+    if (ultimosDados) desenharTudo(ultimosDados); // mesmos dados, só mostra ou esconde
   });
   $("form-datas").addEventListener("submit", function (ev) {
     ev.preventDefault();
