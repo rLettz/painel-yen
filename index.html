@@ -183,6 +183,23 @@ section h2 small { font-weight: 500; font-size: .8125rem; color: var(--cinza); }
 .canal-barra span { display: block; height: 100%; border-radius: 999px; transition: width .6s ease; }
 .canal-info { grid-column: 1 / -1; color: var(--cinza); font-size: .8125rem; }
 
+/* equipe (dentro de Vendas internas) */
+.equipe { list-style: none; margin: -4px 0 0 4px; padding: 2px 0 0 14px; border-left: 2px solid rgba(198, 179, 255, .22); display: grid; gap: 14px; }
+.equipe-grupo { display: grid; gap: 11px; }
+.grupo-topo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: baseline; }
+.grupo-topo b { font-size: .8125rem; letter-spacing: .04em; text-transform: uppercase; color: var(--lavanda); }
+.grupo-topo span { font-size: .9375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.grupo-topo small { grid-column: 1 / -1; color: var(--cinza); font-size: .75rem; }
+.vend { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; align-items: baseline; }
+.vend-nome { font-size: .875rem; font-weight: 600; }
+.vend-valor { font-size: .9375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.vend-barra { grid-column: 1 / -1; height: 5px; background: rgba(255, 255, 255, .07); border-radius: 999px; overflow: hidden; }
+.vend-barra span { display: block; height: 100%; border-radius: 999px; background: var(--roxo); transition: width .6s ease; }
+.vend-barra span.batida { background: var(--verde); }
+.vend-info { grid-column: 1 / -1; color: var(--cinza); font-size: .75rem; display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.vend-info em { font-style: normal; font-weight: 700; color: var(--texto); }
+.vend-info em.ok { color: var(--verde); }
+
 /* gráfico */
 .grafico { width: 100%; height: auto; display: block; overflow: visible; }
 .grafico text { font-family: var(--fonte); font-size: 11px; fill: var(--cinza); }
@@ -283,6 +300,30 @@ body.tv.girando .rotacao { display: flex; gap: 8px; align-items: center; margin-
 @keyframes girar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 body.tv .indicadores dd { font-size: 2.25rem; }
 body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { max-width: none; }
+
+/* ---------- importação de notas (acesso escondido) ---------- */
+.imp-fundo { position: fixed; inset: 0; z-index: 50; background: rgba(5, 3, 9, .72); display: grid; place-items: center; padding: 16px; }
+.imp { width: min(520px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: #170f22; border: 1px solid var(--borda-forte); border-radius: 16px; padding: 20px 22px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+.imp-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.imp h2 { margin: 0; font-size: 1.0625rem; }
+.imp p { margin: 0 0 12px; color: var(--cinza); font-size: .875rem; }
+.imp-fechar { border: 0; background: transparent; color: var(--cinza); font-size: 1.5rem; line-height: 1; cursor: pointer; padding: 2px 6px; }
+.imp input[type=password] { width: 100%; border: 1px solid var(--borda); border-radius: 10px; padding: 9px 12px; background: rgba(0,0,0,.3); color: var(--texto); }
+.imp label.lembrar { display: flex; align-items: center; gap: 8px; margin: 8px 0 14px; color: var(--cinza); font-size: .8125rem; }
+.imp-soltar { display: block; border: 2px dashed var(--borda-forte); border-radius: 12px; padding: 24px 12px; text-align: center; color: var(--cinza); cursor: pointer; }
+.imp-soltar strong { display: block; color: var(--texto); }
+.imp-soltar.sobre { background: rgba(124, 92, 214, .14); border-color: var(--lavanda); }
+.imp-resumo { margin: 12px 0; color: var(--texto); font-size: .875rem; }
+.imp-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.imp-acoes button { border-radius: 10px; padding: 8px 16px; font-weight: 700; cursor: pointer; }
+.imp-acoes .principal { border: 0; background: var(--lavanda); color: #1b1230; }
+.imp-acoes .principal:disabled { opacity: .5; cursor: default; }
+.imp-acoes .leve { border: 1px solid var(--borda-forte); background: transparent; color: var(--texto); font-weight: 600; }
+.imp-barra { height: 6px; background: rgba(255,255,255,.07); border-radius: 999px; overflow: hidden; margin: 12px 0 0; }
+.imp-barra span { display: block; height: 100%; width: 0; background: var(--lavanda); transition: width .3s; }
+.imp-msg { margin: 12px 0 0; padding: 9px 12px; border-radius: 10px; font-size: .875rem; }
+.imp-msg.ok { background: var(--verde-fundo); color: var(--verde); }
+.imp-msg.erro { background: var(--vermelho-fundo); color: var(--vermelho); }
 
 @media (prefers-reduced-motion: reduce) {
   .odometro .fita, .canal-barra span { transition: none; }
@@ -397,6 +438,22 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
   </main>
 
   <p class="status" id="status">Carregando…</p>
+</div>
+
+<div class="imp-fundo" id="imp" hidden>
+  <div class="imp" role="dialog" aria-modal="true" aria-labelledby="imp-titulo">
+    <div class="imp-topo"><h2 id="imp-titulo">Atualizar notas fiscais</h2><button type="button" class="imp-fechar" id="imp-fechar" aria-label="Fechar">×</button></div>
+    <p>Solte o relatório de notas fiscais do ERP. Notas repetidas só são atualizadas.</p>
+    <input type="password" id="imp-chave" autocomplete="off" aria-label="Senha de atualização" placeholder="Senha de atualização">
+    <label class="lembrar"><input type="checkbox" id="imp-lembrar"> Lembrar a senha neste computador</label>
+    <label class="imp-soltar" id="imp-soltar"><strong>Soltar o arquivo aqui</strong>ou clicar para escolher (.xls ou .xlsx)<input type="file" id="imp-arquivo" accept=".xls,.xlsx" hidden></label>
+    <div id="imp-previa" hidden>
+      <p class="imp-resumo" id="imp-resumo"></p>
+      <div class="imp-acoes"><button type="button" class="principal" id="imp-enviar">Enviar</button><button type="button" class="leve" id="imp-outro">Outro arquivo</button></div>
+    </div>
+    <div class="imp-barra" id="imp-barra" hidden><span></span></div>
+    <div id="imp-msg"></div>
+  </div>
 </div>
 
 <script>
@@ -602,8 +659,50 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
       return '<li class="canal-linha"><span class="canal-nome"><i style="background:' + cor + '"></i>' + esc(nomeCanal(c.canal)) +
         '</span><span class="canal-valor">' + esc(brl.format(c.liquido)) + "</span>" +
         '<span class="canal-barra"><span style="width:' + (Number(c.liquido) / maior * 100).toFixed(1) + "%;background:" + cor + '"></span></span>' +
-        '<span class="canal-info">' + esc(info) + "</span></li>";
+        '<span class="canal-info">' + esc(info) + "</span></li>" +
+        (c.canal === "Interno" ? htmlEquipe(d) : "");
     }).join("");
+    // Vendas internas sem venda no período: mostra a equipe mesmo assim
+    if ((operacao === "" || operacao === "Interno") && !lista.some(function (c) { return c.canal === "Interno"; })) {
+      ul.innerHTML += htmlEquipe(d);
+    }
+  }
+
+  // Vendedores da equipe, por grupo, com metas do mês e do dia
+  function htmlEquipe(d) {
+    var eq = d.equipe;
+    if (!eq || !eq.vendedores || !eq.vendedores.length) return "";
+    if (operacao !== "" && operacao !== "Interno") return "";
+    var umDia = d.periodo.dias === 1;
+    var mostraDia = umDia && eq.dia_util;
+    var nomeMes = MESES[Number(eq.mes.slice(5, 7)) - 1];
+    var grupos = [];
+    eq.vendedores.forEach(function (v) {
+      var g = grupos.filter(function (x) { return x.nome === v.grupo; })[0];
+      if (!g) { g = { nome: v.grupo, itens: [] }; grupos.push(g); }
+      g.itens.push(v);
+    });
+    function pctMeta(valor, meta) { return meta > 0 ? Number(valor) / Number(meta) * 100 : 0; }
+    function linhaMeta(rotulo, valor, meta) {
+      var p = pctMeta(valor, meta), falta = Number(meta) - Number(valor);
+      return "<span>" + rotulo + " <em class=\"" + (p >= 100 ? "ok" : "") + "\">" + pct.format(p) + "%</em> de " + esc(curto(Number(meta))) +
+        (falta > 0 ? ", faltam " + esc(brl0.format(falta)) : ", meta batida") + "</span>";
+    }
+    return '<li><ul class="equipe">' + grupos.map(function (g) {
+      var tot = g.itens.reduce(function (s, v) { return s + Number(v.periodo); }, 0);
+      var totMes = g.itens.reduce(function (s, v) { return s + Number(v.mes); }, 0);
+      var metaG = g.itens.reduce(function (s, v) { return s + Number(v.meta_mensal); }, 0);
+      return '<li class="equipe-grupo"><div class="grupo-topo"><b>' + esc(g.nome) + "</b><span>" + esc(brl.format(tot)) + "</span>" +
+        "<small>Meta de " + esc(nomeMes) + ": " + pct.format(pctMeta(totMes, metaG)) + "% de " + esc(curto(metaG)) + "</small></div>" +
+        g.itens.map(function (v) {
+          var pm = pctMeta(v.mes, v.meta_mensal);
+          var info = linhaMeta("Mês", v.mes, v.meta_mensal);
+          if (mostraDia && v.dia !== null) info += linhaMeta("Dia", v.dia, v.meta_diaria);
+          return '<div class="vend"><span class="vend-nome">' + esc(cap(String(v.nome).toLowerCase())) + '</span><span class="vend-valor">' +
+            esc(brl.format(v.periodo)) + '</span><span class="vend-barra" role="img" aria-label="' + pct.format(pm) + '% da meta do mês"><span class="' +
+            (pm >= 100 ? "batida" : "") + '" style="width:' + Math.min(100, pm).toFixed(1) + '%"></span></span><span class="vend-info">' + info + "</span></div>";
+        }).join("") + "</li>";
+    }).join("") + "</ul></li>";
   }
 
   function curto(v) {
@@ -758,6 +857,7 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
     st.classList.remove("erro");
     st.textContent = "Dados atualizados " + diaHora(d.status.ultima_atualizacao) +
       ". Último pedido recebido do sistema " + diaHora(d.status.ultimo_pedido) +
+      (d.status.notas_ate ? ". Notas fiscais importadas até " + br(d.status.notas_ate) : "") +
       ". O painel se atualiza sozinho a cada minuto.";
   }
 
@@ -943,6 +1043,143 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && (!ultimoOk || Date.now() - ultimoOk > 30000)) buscar();
   });
+
+  // ---------- atualização de notas: acesso escondido ----------
+  // Abre com 5 cliques (ou toques) seguidos na logo, ou Ctrl+Shift+U. Só envia com a senha (IMPORT_CHAVE).
+  var IMP_ENDERECO = "https://wvzeydyeakjiaraznkko.supabase.co/functions/v1/importar-notas";
+  var IMP_PARTE = 2000, impNotas = [], cliquesLogo = [];
+  function impMsg(tipo, texto) {
+    var box = $("imp-msg"); box.innerHTML = "";
+    if (!texto) return;
+    var p = document.createElement("p"); p.className = "imp-msg " + tipo; p.textContent = texto; box.appendChild(p);
+  }
+  function carregarLeitor() {
+    return new Promise(function (ok, falha) {
+      if (window.XLSX) return ok();
+      var sc = document.createElement("script");
+      sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+      sc.onload = function () { ok(); }; sc.onerror = function () { falha(new Error("leitor de planilhas")); };
+      document.head.appendChild(sc);
+    });
+  }
+  function abrirImp() {
+    var salva = ler("yen_import_chave") || "";
+    $("imp-chave").value = salva; $("imp-lembrar").checked = !!salva;
+    impNotas = []; $("imp-previa").hidden = true; $("imp-soltar").hidden = false; $("imp-barra").hidden = true; impMsg();
+    $("imp").hidden = false;
+    (salva ? $("imp-soltar") : $("imp-chave")).focus();
+    carregarLeitor().catch(function () { impMsg("erro", "Não foi possível carregar o leitor de planilhas. Confira a internet."); });
+  }
+  function fecharImp() { $("imp").hidden = true; }
+  var logo = document.querySelector(".logo");
+  if (logo) logo.addEventListener("click", function () {
+    var agora = Date.now();
+    cliquesLogo = cliquesLogo.filter(function (t) { return agora - t < 3000; }); cliquesLogo.push(agora);
+    if (cliquesLogo.length >= 5) { cliquesLogo = []; abrirImp(); }
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.ctrlKey && ev.shiftKey && (ev.key === "U" || ev.key === "u")) { ev.preventDefault(); abrirImp(); }
+    if (ev.key === "Escape" && !$("imp").hidden) fecharImp();
+  });
+  $("imp-fechar").addEventListener("click", fecharImp);
+  $("imp").addEventListener("click", function (ev) { if (ev.target === $("imp")) fecharImp(); });
+
+  function impNormal(t) { return String(t == null ? "" : t).trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+  function impData(v) {
+    if (v == null || v === "") return null;
+    if (v instanceof Date && !isNaN(v)) return v.getFullYear() + "-" + String(v.getMonth() + 1).padStart(2, "0") + "-" + String(v.getDate()).padStart(2, "0");
+    var t = String(v).trim(), m = t.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+    if (m) return m[3] + "-" + m[2] + "-" + m[1];
+    m = t.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[0] : null;
+  }
+  function impNum(v) { if (v == null || v === "") return ""; var t = String(v).trim(); return /^\d+\.0+$/.test(t) ? t.replace(/\.0+$/, "") : t; }
+  function impValor(v) {
+    if (typeof v === "number") return v;
+    var t = String(v == null ? "" : v).trim(); if (/,\d{1,2}$/.test(t)) t = t.replace(/\./g, "").replace(",", ".");
+    var n = Number(t); return isFinite(n) ? n : 0;
+  }
+  function impLer(buffer) {
+    var wb = XLSX.read(buffer, { type: "array", cellDates: true });
+    var linhas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: null });
+    var cab = -1, col = {};
+    for (var i = 0; i < Math.min(linhas.length, 30); i++) {
+      var nomes = (linhas[i] || []).map(impNormal);
+      if (nomes.indexOf("numero") >= 0 && nomes.indexOf("status") >= 0 && nomes.indexOf("pedido") >= 0) {
+        cab = i; nomes.forEach(function (n, j) { if (n && !(n in col)) col[n] = j; }); break;
+      }
+    }
+    if (cab < 0) throw new Error("Não encontrei as colunas Número, Status e Pedido. Confira se é o relatório de notas fiscais.");
+    function pega(r, nome) { var j = col[nome]; return j == null ? null : r[j]; }
+    var lista = [];
+    for (var k = cab + 1; k < linhas.length; k++) {
+      var r = linhas[k] || [], numero = impNum(pega(r, "numero")), status = String(pega(r, "status") || "").trim();
+      if (!/^\d+$/.test(numero) || !status) continue;
+      lista.push({ numero: numero, serie: impNum(pega(r, "serie")), modelo: impNum(pega(r, "modelo")), loja: pega(r, "loja"),
+        status: status, pedido: impNum(pega(r, "pedido")), emissao: impData(pega(r, "emissao")),
+        natureza: pega(r, "natureza de operacao"), valor: impValor(pega(r, "valor")),
+        ped_ecommerce: pega(r, "ped. ecommerce"), cancelamento: impData(pega(r, "cancelamento")) });
+    }
+    if (!lista.length) throw new Error("O arquivo não tem nenhuma nota.");
+    return lista;
+  }
+  function impAbrirArquivo(arq) {
+    if (!arq) return;
+    impMsg();
+    carregarLeitor().then(function () {
+      var leitor = new FileReader();
+      leitor.onload = function () {
+        try { impNotas = impLer(new Uint8Array(leitor.result)); }
+        catch (e) { impNotas = []; $("imp-previa").hidden = true; impMsg("erro", e.message || "Não foi possível ler o arquivo."); return; }
+        var datas = impNotas.map(function (n) { return n.emissao; }).filter(Boolean).sort();
+        var canc = impNotas.filter(function (n) { return /CANCEL|INUTIL/i.test(n.status); }).length;
+        $("imp-resumo").textContent = arq.name + ": " + int.format(impNotas.length) + " notas" +
+          (datas.length ? ", de " + br(datas[0]) + " a " + br(datas[datas.length - 1]) : "") + ", " + int.format(canc) + " canceladas.";
+        $("imp-previa").hidden = false; $("imp-soltar").hidden = true; $("imp-enviar").disabled = false; $("imp-barra").hidden = true;
+      };
+      leitor.onerror = function () { impMsg("erro", "Não foi possível ler o arquivo."); };
+      leitor.readAsArrayBuffer(arq);
+    }).catch(function () { impMsg("erro", "Não foi possível carregar o leitor de planilhas. Confira a internet."); });
+  }
+  function impEnviar() {
+    var senha = $("imp-chave").value.trim();
+    if (!senha) { impMsg("erro", "Digite a senha de atualização."); $("imp-chave").focus(); return; }
+    if (!impNotas.length) return;
+    $("imp-enviar").disabled = true; $("imp-outro").disabled = true; $("imp-barra").hidden = false; impMsg();
+    var total = impNotas.length, enviadas = 0, gravadas = 0, barra = $("imp-barra").querySelector("span");
+    function proxima() {
+      if (enviadas >= total) {
+        guardar("yen_import_chave", $("imp-lembrar").checked ? senha : "");
+        $("imp-outro").disabled = false;
+        impMsg("ok", int.format(gravadas) + " notas atualizadas. O painel já mostra os valores novos.");
+        ultimoOk = 0; buscar();
+        return;
+      }
+      var parte = impNotas.slice(enviadas, enviadas + IMP_PARTE);
+      fetch(IMP_ENDERECO, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chave: senha, notas: parte }) })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            if (r.status === 401) throw { senha: true };
+            if (!r.ok) throw new Error(j.erro || ("erro " + r.status));
+            return j;
+          });
+        })
+        .then(function (j) { gravadas += Number(j.gravadas || 0); enviadas += parte.length; barra.style.width = Math.round(enviadas / total * 100) + "%"; proxima(); })
+        .catch(function (e) {
+          $("imp-enviar").disabled = false; $("imp-outro").disabled = false;
+          if (e && e.senha) { guardar("yen_import_chave", ""); impMsg("erro", "Senha incorreta."); $("imp-chave").select(); return; }
+          impMsg("erro", "O envio parou em " + int.format(enviadas) + " de " + int.format(total) + " notas (" +
+            (e && e.message ? e.message : "sem conexão") + "). Clique em Enviar de novo: o que já foi não duplica.");
+        });
+    }
+    proxima();
+  }
+  $("imp-arquivo").addEventListener("change", function () { impAbrirArquivo(this.files[0]); this.value = ""; });
+  var impZona = $("imp-soltar");
+  ["dragenter", "dragover"].forEach(function (t) { impZona.addEventListener(t, function (ev) { ev.preventDefault(); impZona.classList.add("sobre"); }); });
+  ["dragleave", "drop"].forEach(function (t) { impZona.addEventListener(t, function (ev) { ev.preventDefault(); impZona.classList.remove("sobre"); }); });
+  impZona.addEventListener("drop", function (ev) { impAbrirArquivo(ev.dataTransfer.files[0]); });
+  $("imp-enviar").addEventListener("click", impEnviar);
+  $("imp-outro").addEventListener("click", function () { impNotas = []; $("imp-previa").hidden = true; $("imp-soltar").hidden = false; impMsg(); });
 
   if (periodo === "datas") { $("data-de").value = datasLivres.de; $("data-ate").value = datasLivres.ate; }
   atualizarBotoes();
