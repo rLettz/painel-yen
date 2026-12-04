@@ -443,8 +443,8 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
 
 <div class="imp-fundo" id="imp" hidden>
   <div class="imp" role="dialog" aria-modal="true" aria-labelledby="imp-titulo">
-    <div class="imp-topo"><h2 id="imp-titulo">Atualizar notas fiscais</h2><button type="button" class="imp-fechar" id="imp-fechar" aria-label="Fechar">×</button></div>
-    <p>Solte o relatório de notas fiscais do ERP. Notas repetidas só são atualizadas.</p>
+    <div class="imp-topo"><h2 id="imp-titulo">Atualizar dados</h2><button type="button" class="imp-fechar" id="imp-fechar" aria-label="Fechar">×</button></div>
+    <p>Solte o relatório de notas fiscais do ERP ou a planilha de metas do mês. Dados repetidos só são atualizados.</p>
     <input type="password" id="imp-chave" autocomplete="off" aria-label="Senha de atualização" placeholder="Senha de atualização">
     <label class="lembrar"><input type="checkbox" id="imp-lembrar"> Lembrar a senha neste computador</label>
     <label class="imp-soltar" id="imp-soltar"><strong>Soltar o arquivo aqui</strong>ou clicar para escolher (.xls ou .xlsx)<input type="file" id="imp-arquivo" accept=".xls,.xlsx" hidden></label>
@@ -1056,7 +1056,7 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
   // ---------- atualização de notas: acesso escondido ----------
   // Abre com 5 cliques (ou toques) seguidos na logo, ou Ctrl+Shift+U. Só envia com a senha (IMPORT_CHAVE).
   var IMP_ENDERECO = "https://wvzeydyeakjiaraznkko.supabase.co/functions/v1/importar-notas";
-  var IMP_PARTE = 2000, impNotas = [], cliquesLogo = [];
+  var IMP_PARTE = 2000, impNotas = [], cliquesLogo = [], impTipo = "notas";
   function impMsg(tipo, texto) {
     var box = $("imp-msg"); box.innerHTML = "";
     if (!texto) return;
@@ -1117,7 +1117,7 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
         cab = i; nomes.forEach(function (n, j) { if (n && !(n in col)) col[n] = j; }); break;
       }
     }
-    if (cab < 0) throw new Error("Não encontrei as colunas Número, Status e Pedido. Confira se é o relatório de notas fiscais.");
+    if (cab < 0) return impLerMetas(linhas);
     function pega(r, nome) { var j = col[nome]; return j == null ? null : r[j]; }
     var lista = [];
     for (var k = cab + 1; k < linhas.length; k++) {
@@ -1129,6 +1129,41 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
         ped_ecommerce: pega(r, "ped. ecommerce"), cancelamento: impData(pega(r, "cancelamento")) });
     }
     if (!lista.length) throw new Error("O arquivo não tem nenhuma nota.");
+    impTipo = "notas";
+    return lista;
+  }
+  // Planilha de metas: colunas Mês, Vendedor, Grupo (opcional) e Meta
+  var MESES_NUM = { janeiro: 1, fevereiro: 2, marco: 3, abril: 4, maio: 5, junho: 6, julho: 7, agosto: 8, setembro: 9, outubro: 10, novembro: 11, dezembro: 12 };
+  function impMes(v) {
+    if (v instanceof Date && !isNaN(v)) return v.getFullYear() + "-" + String(v.getMonth() + 1).padStart(2, "0") + "-01";
+    var t = impNormal(v), m = t.match(/^(\d{4})-(\d{1,2})/);
+    if (m) return m[1] + "-" + m[2].padStart(2, "0") + "-01";
+    m = t.match(/^(\d{1,2})\/(\d{4})$/) || t.match(/^\d{1,2}\/(\d{1,2})\/(\d{4})$/);
+    if (m) return m[2] + "-" + m[1].padStart(2, "0") + "-01";
+    m = t.match(/^([a-z]+)\W+(\d{4})$/);
+    if (m && MESES_NUM[m[1]]) return m[2] + "-" + String(MESES_NUM[m[1]]).padStart(2, "0") + "-01";
+    return null;
+  }
+  function impLerMetas(linhas) {
+    var cab = -1, col = {};
+    for (var i = 0; i < Math.min(linhas.length, 30); i++) {
+      var nomes = (linhas[i] || []).map(impNormal);
+      var jm = nomes.findIndex(function (n) { return n.indexOf("meta") === 0; });
+      if (nomes.indexOf("vendedor") >= 0 && nomes.indexOf("mes") >= 0 && jm >= 0) {
+        cab = i; col = { mes: nomes.indexOf("mes"), vendedor: nomes.indexOf("vendedor"), grupo: nomes.indexOf("grupo"), meta: jm }; break;
+      }
+    }
+    if (cab < 0) throw new Error("Não reconheci o arquivo. Use o relatório de notas fiscais do ERP ou a planilha de metas (colunas Mês, Vendedor e Meta).");
+    var lista = [];
+    for (var k = cab + 1; k < linhas.length; k++) {
+      var r = linhas[k] || [], nome = String(r[col.vendedor] == null ? "" : r[col.vendedor]).trim();
+      if (!nome) continue;
+      var mes = impMes(r[col.mes]);
+      if (!mes) throw new Error("Mês inválido na linha de " + nome + ". Use, por exemplo, 12/2026.");
+      lista.push({ mes: mes, nome: nome.toUpperCase(), grupo: col.grupo >= 0 && r[col.grupo] ? String(r[col.grupo]).trim() : "", meta: impValor(r[col.meta]) });
+    }
+    if (!lista.length) throw new Error("A planilha de metas está vazia.");
+    impTipo = "metas";
     return lista;
   }
   function impAbrirArquivo(arq) {
@@ -1139,10 +1174,18 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
       leitor.onload = function () {
         try { impNotas = impLer(new Uint8Array(leitor.result)); }
         catch (e) { impNotas = []; $("imp-previa").hidden = true; impMsg("erro", e.message || "Não foi possível ler o arquivo."); return; }
-        var datas = impNotas.map(function (n) { return n.emissao; }).filter(Boolean).sort();
-        var canc = impNotas.filter(function (n) { return /CANCEL|INUTIL/i.test(n.status); }).length;
-        $("imp-resumo").textContent = arq.name + ": " + int.format(impNotas.length) + " notas" +
-          (datas.length ? ", de " + br(datas[0]) + " a " + br(datas[datas.length - 1]) : "") + ", " + int.format(canc) + " canceladas.";
+        if (impTipo === "metas") {
+          var meses = {}; impNotas.forEach(function (m) { meses[m.mes] = true; });
+          var total = impNotas.reduce(function (t, m) { return t + m.meta; }, 0);
+          $("imp-resumo").textContent = arq.name + ": metas de " + Object.keys(meses).sort().map(function (m) {
+            return MESES[Number(m.slice(5, 7)) - 1] + "/" + m.slice(0, 4); }).join(", ") + ", " +
+            int.format(impNotas.length) + " vendedores, total " + brl0.format(total) + ".";
+        } else {
+          var datas = impNotas.map(function (n) { return n.emissao; }).filter(Boolean).sort();
+          var canc = impNotas.filter(function (n) { return /CANCEL|INUTIL/i.test(n.status); }).length;
+          $("imp-resumo").textContent = arq.name + ": " + int.format(impNotas.length) + " notas" +
+            (datas.length ? ", de " + br(datas[0]) + " a " + br(datas[datas.length - 1]) : "") + ", " + int.format(canc) + " canceladas.";
+        }
         $("imp-previa").hidden = false; $("imp-soltar").hidden = true; $("imp-enviar").disabled = false; $("imp-barra").hidden = true;
       };
       leitor.onerror = function () { impMsg("erro", "Não foi possível ler o arquivo."); };
@@ -1154,6 +1197,7 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
     if (!senha) { impMsg("erro", "Digite a senha de atualização."); $("imp-chave").focus(); return; }
     if (!impNotas.length) return;
     $("imp-enviar").disabled = true; $("imp-outro").disabled = true; $("imp-barra").hidden = false; impMsg();
+    if (impTipo === "metas") { impEnviarMetas(senha); return; }
     var total = impNotas.length, enviadas = 0, gravadas = 0, barra = $("imp-barra").querySelector("span");
     function proxima() {
       if (enviadas >= total) {
@@ -1181,6 +1225,31 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
         });
     }
     proxima();
+  }
+  function impEnviarMetas(senha) {
+    var barra = $("imp-barra").querySelector("span");
+    fetch(IMP_ENDERECO, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chave: senha, tipo: "metas", metas: impNotas }) })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (r.status === 401) throw { senha: true };
+          if (!r.ok) throw new Error(j.erro || ("erro " + r.status));
+          return j;
+        });
+      })
+      .then(function (j) {
+        barra.style.width = "100%";
+        guardar("yen_import_chave", $("imp-lembrar").checked ? senha : "");
+        $("imp-outro").disabled = false;
+        var txt = int.format(j.gravadas || 0) + " metas atualizadas." + (j.novos && j.novos.length ? " Vendedores novos na equipe: " + j.novos.join(", ") + "." : "");
+        if (j.problemas && j.problemas.length) { impMsg("erro", txt + " Não atualizadas: " + j.problemas.join("; ") + "."); }
+        else { impMsg("ok", txt + " O painel já mostra as metas novas."); }
+        ultimoOk = 0; buscar();
+      })
+      .catch(function (e) {
+        $("imp-enviar").disabled = false; $("imp-outro").disabled = false;
+        if (e && e.senha) { guardar("yen_import_chave", ""); impMsg("erro", "Senha incorreta."); $("imp-chave").select(); return; }
+        impMsg("erro", "Não foi possível enviar as metas (" + (e && e.message ? e.message : "sem conexão") + ").");
+      });
   }
   $("imp-arquivo").addEventListener("change", function () { impAbrirArquivo(this.files[0]); this.value = ""; });
   var impZona = $("imp-soltar");
