@@ -313,6 +313,8 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
 .imp-soltar { display: block; border: 2px dashed var(--borda-forte); border-radius: 12px; padding: 24px 12px; text-align: center; color: var(--cinza); cursor: pointer; }
 .imp-soltar strong { display: block; color: var(--texto); }
 .imp-soltar.sobre { background: rgba(124, 92, 214, .14); border-color: var(--lavanda); }
+.imp p.imp-ultima { margin: -4px 0 12px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.04); color: var(--texto); font-size: .8125rem; }
+.imp p.imp-ultima b { font-weight: 600; }
 .imp-resumo { margin: 12px 0; color: var(--texto); font-size: .875rem; }
 .imp-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
 .imp-acoes button { border-radius: 10px; padding: 8px 16px; font-weight: 700; cursor: pointer; }
@@ -445,6 +447,7 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
   <div class="imp" role="dialog" aria-modal="true" aria-labelledby="imp-titulo">
     <div class="imp-topo"><h2 id="imp-titulo">Atualizar dados</h2><button type="button" class="imp-fechar" id="imp-fechar" aria-label="Fechar">×</button></div>
     <p>Solte o relatório de notas fiscais do ERP ou a planilha de metas do mês. Dados repetidos só são atualizados.</p>
+    <p class="imp-ultima" id="imp-ultima">Última atualização das notas: carregando…</p>
     <input type="password" id="imp-chave" autocomplete="off" aria-label="Senha de atualização" placeholder="Senha de atualização">
     <label class="lembrar"><input type="checkbox" id="imp-lembrar"> Lembrar a senha neste computador</label>
     <label class="imp-soltar" id="imp-soltar"><strong>Soltar o arquivo aqui</strong>ou clicar para escolher (.xls ou .xlsx)<input type="file" id="imp-arquivo" accept=".xls,.xlsx" hidden></label>
@@ -855,7 +858,17 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
       : '<tbody><tr><td class="vazio">Nenhum produto cancelado neste período.</td></tr></tbody>';
   }
 
+  var statusAtual = null;
+  function textoUltimaNota() {
+    var s = statusAtual;
+    if (!s) return "Última atualização das notas: carregando…";
+    if (!s.notas_importadas_em) return "Nenhuma nota fiscal enviada ainda.";
+    return "Última atualização das notas: <b>" + esc(br(s.notas_importadas_em.slice(0, 10)) + " às " + hora(s.notas_importadas_em)) + "</b>" +
+      (s.notas_ate ? " · notas emitidas até <b>" + esc(br(s.notas_ate)) + "</b>" : "");
+  }
   function desenharStatus(d) {
+    statusAtual = d.status;
+    $("imp-ultima").innerHTML = textoUltimaNota();
     var st = $("status");
     st.classList.remove("erro");
     st.textContent = "Dados atualizados " + diaHora(d.status.ultima_atualizacao) +
@@ -1076,6 +1089,7 @@ body.tv .cabecalho-dentro, body.tv .destaque, body.tv main, body.tv .status { ma
     var salva = ler("yen_import_chave") || "";
     $("imp-chave").value = salva; $("imp-lembrar").checked = !!salva;
     impNotas = []; $("imp-previa").hidden = true; $("imp-soltar").hidden = false; $("imp-barra").hidden = true; impMsg();
+    $("imp-ultima").innerHTML = textoUltimaNota();
     $("imp").hidden = false;
     (salva ? $("imp-soltar") : $("imp-chave")).focus();
     carregarLeitor().catch(function () { impMsg("erro", "Não foi possível carregar o leitor de planilhas. Confira a internet."); });
